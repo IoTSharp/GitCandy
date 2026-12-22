@@ -1,0 +1,7 @@
+title: GitCandy
+description: Git hosting and code review for your own server
+encoding: utf-8
+markdown: CommonMark
+asset_version: 1
+exclude:
+  - README.md

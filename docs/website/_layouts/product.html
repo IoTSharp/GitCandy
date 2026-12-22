@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description }}">
+  <title>{{ page.title }}</title>
+  <link rel="icon" href="./brand/gitcandy-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./product/site.css?v={{ site.asset_version }}">
+  <script src="./product/site.js?v={{ site.asset_version }}" defer></script>
+</head>
+<body class="landing-body">
+  <a class="skip" href="#main-content">{{ page.skip }}</a>
+  <header class="wrap top">
+    <a class="brand" href="./"><img src="./brand/gitcandy-mark.svg" alt="" width="38" height="38">GitCandy</a>
+    <nav>
+      <a href="#collaboration">{{ page.features }}</a>
+      <a href="#deployment">{{ page.self }}</a>
+      <a href="./help/">{{ page.help }}</a>
+    </nav>
+    <div class="access">
+      <details>
+        <summary aria-label="{{ page.language }}">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/>
+          </svg><span>{{ page.language }}</span>⌄
+        </summary>
+        <div><a lang="zh-CN" href="./index.html">简体中文</a><a lang="en" href="./en.html">English</a><a lang="fr" href="./fr.html">Français</a></div>
+      </details>
+      <!--account-->
+      <a class="button small" href="/Account/Login">{{ page.login }} <span aria-hidden="true">↗</span></a>
+      <!--/account-->
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="wrap hero" id="product">
+      <div class="lead">
+        <div class="tag"><i></i> GITCANDY / SELF-HOSTED GIT</div>
+        <h1>{{ page.hero_one }}<br><em>{{ page.hero_two }}</em></h1>
+        <p>{{ page.intro }}</p>
+        <div class="actions">
+          <!--primary-->
+          <a class="button" href="#deployment">{{ page.install }} <span aria-hidden="true">↓</span></a>
+          <a class="button plain" href="https://github.com/IoTSharp/GitCandy">{{ page.source }} <span aria-hidden="true">↗</span></a>
+          <!--/primary-->
+        </div>
+        <a class="license" href="https://github.com/IoTSharp/GitCandy/blob/master/LICENSE.md">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 3H4v14h12V7l-4-4H8zm3 0v5h5m-9 2h5m-5 3h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          {{ page.license }}
+        </a>
+      </div>
+      <img class="diagram" src="./product/candy.svg" alt="{{ page.art }}" width="660" height="560" fetchpriority="high">
+    </section>
+    <div class="rail" aria-hidden="true">
+      <div class="wrap"><span>Smart HTTP</span><b>✳</b><span>SSH</span><b>✳</b><span>Git LFS</span><b>✳</b><span>Pull Requests</span><b>✳</b><span>Webhooks</span><b>✳</b><span>.NET 10</span></div>
+    </div>
+    <section class="wrap section" id="collaboration">
+      <div class="tag"><i></i> 01 / WORKFLOW</div>
+      <h2>{{ page.workflow }}</h2>
+      <div class="flow">
+        <div class="chapters">
+          <article><h3>{{ page.repository }}</h3><p>{{ page.repo_text }}</p></article>
+          <article><h3>{{ page.review }}</h3><p>{{ page.review_text }}</p></article>
+          <article><h3>{{ page.release }}</h3><p>{{ page.release_text }}</p></article>
+        </div>
+        <figure>
+          <figcaption><span>studio / <strong>calendar</strong></span><small>{{ page.example }}</small></figcaption>
+          <div class="paper">
+            <small>PULL REQUEST &nbsp; #42</small>
+            <h3>{{ page.sample_title }}</h3>
+            <code>fix/time-zone &nbsp; → &nbsp; main</code>
+            <div class="code"><code>- return date.ToString();</code><code>+ return date.ToString("O");</code></div>
+            <div class="result"><span>✓ {{ page.sample_approval }}</span><span>⑂ {{ page.sample_merge }}</span></div>
+          </div>
+          <div class="release">{{ page.sample_release }} &nbsp; <strong>v1.4.2</strong></div>
+        </figure>
+      </div>
+    </section>
+    <section id="deployment">
+      <div class="wrap section install">
+        <div>
+          <div class="tag"><i></i> 02 / SELF-HOST</div>
+          <h2>{{ page.deploy_title }}</h2>
+          <p>{{ page.deploy_text }}</p>
+          <a class="guide" href="./help/current/operations/deployment/">{{ page.guide }} ↗</a>
+        </div>
+        <div class="shell">
+          <div><span>Docker Compose</span><button hidden type="button" data-copied="{{ page.copied }}">{{ page.copy }}</button></div>
+          <pre><code>cp .env.example .env
+docker compose pull
+docker compose up -d
+docker compose ps</code></pre>
+          <a href="https://github.com/IoTSharp/GitCandy">{{ page.source }} ↗</a>
+        </div>
+      </div>
+    </section>
+    <!--online-->
+    <section id="online" class="wrap section">
+      <h2>{{ page.instance_title }}</h2>
+      <p>{{ page.instance_text }}</p>
+      <div class="actions">
+        <a class="button" href="/explore">{{ page.explore }} <span aria-hidden="true">↗</span></a>
+        <a class="button plain" href="/Account/Login">{{ page.sign_in }}</a>
+      </div>
+      <a class="guide" href="./help/current/users/account-workspace/">{{ page.account }} ↗</a>
+    </section>
+    <!--/online-->
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><img src="./brand/gitcandy-mark.svg" alt="" width="32" height="32">GitCandy</a>
+    <a href="./help/">{{ page.help }}</a>
+    <a href="https://github.com/IoTSharp/GitCandy/issues">{{ page.feedback }}</a>
+    <a href="https://github.com/IoTSharp/GitCandy">GitHub ↗</a>
+  </footer>
+</body>
+</html>

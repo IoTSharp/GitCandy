@@ -50,6 +50,27 @@ public sealed class MvcPageSmokeTests
     }
 
     [TestMethod]
+    public async Task Login_WithRegistrationClosed_HidesSignupAndReturnsToPublicHomeOnSignOut()
+    {
+        await using var fixture = await MvcWebFixture.CreateAsync(allowRegistration: false);
+        var login = await fixture.Client.GetStringAsync("/Account/Login");
+        Assert.IsFalse(login.Contains("href=\"/Account/Create\"", StringComparison.Ordinal));
+        StringAssert.Contains(login, "Self-registration is closed");
+        using var registration = await fixture.Client.GetAsync("/Account/Create");
+        Assert.AreEqual(HttpStatusCode.NotFound, registration.StatusCode);
+
+        await fixture.CreateAdministratorAsync();
+        await fixture.LoginAsync("m5-admin", AdministratorPassword);
+        var dashboard = await fixture.Client.GetStringAsync("/me");
+        StringAssert.Contains(dashboard, "/Account/Logout?returnUrl=%2F");
+        var token = await fixture.GetAntiforgeryTokenAsync("/me");
+        using var logout = await fixture.PostFormAsync("/Account/Logout?returnUrl=%2F", token, new Dictionary<string, string>());
+        Assert.AreEqual(HttpStatusCode.Redirect, logout.StatusCode);
+        Assert.AreEqual("/", logout.Headers.Location?.OriginalString);
+        StringAssert.Contains(await fixture.Client.GetStringAsync("/"), "class=\"landing-body\"");
+    }
+
+    [TestMethod]
     public async Task WorkspaceRoutes_WithAnonymousAuthenticatedAndPublicProfile_KeepPrivacyAndFixedRoutePriority()
     {
         await using var fixture = await MvcWebFixture.CreateAsync();
@@ -373,7 +394,7 @@ public sealed class MvcPageSmokeTests
                 || Directory.Exists(Path.Combine(TempRoot, "Repositories", $"{repositoryName}.git"));
         }
 
-        public static async Task<MvcWebFixture> CreateAsync()
+        public static async Task<MvcWebFixture> CreateAsync(bool allowRegistration = true)
         {
             var tempRoot = TestDirectory.Create();
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -391,7 +412,7 @@ public sealed class MvcPageSmokeTests
                 ["GitCandy:Application:RepositoryPath"] = Path.Combine(tempRoot, "Repositories"),
                 ["GitCandy:Application:CachePath"] = Path.Combine(tempRoot, "Caches"),
                 ["GitCandy:Application:EnableSsh"] = "false",
-                ["GitCandy:Application:AllowRegisterUser"] = "true",
+                ["GitCandy:Application:AllowRegisterUser"] = allowRegistration ? "true" : "false",
                 ["GitCandy:Application:AllowRepositoryCreation"] = "true"
             });
             builder.Services.AddGitCandyWebShell(builder.Configuration);

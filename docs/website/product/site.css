@@ -1,0 +1,161 @@
+/* GitCandy product site. Keep this independent of the authenticated UI. */
+:root {
+  --ink: #132e26;
+  --text: #475d53;
+  --paper: #fcfcf5;
+  --green: #087755;
+  --mint: #6fe4ae;
+  --line: #d3ddd3;
+  --coral: #ff775e;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font: 16px/1.6 "Aptos", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body, p, h1, h2, h3, figure, pre { margin: 0 }
+::selection { background: var(--mint); color: var(--ink) }
+a { color: inherit; text-decoration: none }
+a:hover, summary:hover { color: var(--green) }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid #d75329; outline-offset: 5px }
+.skip { position: fixed; z-index: 4; left: 2rem; top: -6rem; padding: 1rem; background: white }
+.skip:focus { top: 1rem }
+.wrap { width: min(1200px, 88%); margin-inline: auto }
+.top, nav, .access, .brand, .actions, .license, .tag, footer, summary, .button { display: flex; align-items: center }
+.top { gap: clamp(2rem, 5vw, 5rem); min-height: 92px; border-bottom: 1px solid var(--line) }
+.brand { gap: .58rem; font: 800 1.63rem/1 "Trebuchet MS", "Aptos", sans-serif; letter-spacing: -.065em }
+nav, .access, footer { gap: clamp(1.2rem, 2.6vw, 2.35rem); font-size: .96rem; font-weight: 600 }
+.access { margin-left: auto; gap: 1.35rem }
+details { position: relative }
+summary { list-style: none; cursor: pointer; gap: 7px; font-size: .9rem; min-height: 44px }
+summary::-webkit-details-marker { display: none }
+details div { position: absolute; z-index: 3; top: 110%; right: 0; background: white; padding: 5px; width: 138px; border: 1px solid var(--line); border-radius: .7rem; box-shadow: 0 10px 22px #1b462118 }
+details a { display: block; padding: .6rem 1rem; border-radius: .45rem }
+details a:hover { background: #e3f9eb }
+.button {
+  display: inline-flex; justify-content: center; gap: 1rem;
+  background: var(--ink); border: 1px solid var(--ink); color: white;
+  min-height: 54px; border-radius: .72rem; padding: 0 1.4rem;
+  font-weight: 650; font-size: 1.04rem; line-height: 1.25;
+  transition: transform .2s, background .2s;
+}
+.button span { font: 1.35rem/1 sans-serif; color: var(--mint) }
+.button.small { min-height: 43px; padding: 0 1.08rem; border-radius: .56rem; font-size: .96rem; gap: .65rem }
+.button.plain { color: var(--ink); background: transparent; border-color: #b9c7bd }
+.plain span { color: var(--ink) }
+.button:hover { background: #175942; color: white; transform: translateY(-2px) }
+.plain:hover { background: #e7f7e9; color: var(--ink) }
+.hero { display: grid; align-items: center; grid-template-columns: 46% 54%; padding-block: clamp(3.4rem, 6vw, 6rem) }
+.lead { position: relative; z-index: 1; animation: appear .55s both }
+.tag { font: bold .78rem/1.5 var(--mono); letter-spacing: .105em; gap: .65rem; color: var(--green) }
+.tag i { display: inline-block; width: .75rem; height: .75rem; background: var(--coral); border-radius: 3px; transform: rotate(45deg) }
+h1, h2, h3 { line-height: 1.16; text-wrap: balance }
+h1 { font-size: clamp(3.2rem, 6.47vw, 5.85rem); letter-spacing: -.068em; line-height: 1.03; margin: 1.4rem 0 1.5rem; font-weight: 800 }
+:lang(zh) h1 { font-size: clamp(3.45rem, 6.33vw, 5.65rem); letter-spacing: -.045em; line-height: 1.16 }
+:lang(fr) h1 { font-size: clamp(2.9rem, 5.65vw, 5rem) }
+em { display: inline-block; position: relative; color: var(--green); font-style: normal }
+em::after { content: ""; position: absolute; background: var(--mint); height: .115em; bottom: -.034em; left: .01em; right: .5em; transform: rotate(-1.5deg); border-radius: 80% 22% 72% 30%; z-index: -1 }
+p { color: var(--text); font-size: 1.08rem; line-height: 1.8 }
+.lead p { max-width: 27em; margin-right: 4%; font-size: clamp(1.04rem, 1.3vw, 1.19rem) }
+.actions { flex-wrap: wrap; gap: .85rem; margin-top: 2rem }
+.license { gap: .43rem; width: fit-content; margin-top: 1.12rem; font-size: .89rem; color: var(--text) }
+.diagram { display: block; width: 107%; height: auto; margin-left: -2%; animation: appear .68s .1s both }
+@keyframes appear { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+.rail { border-block: 1px solid var(--line); background: #f1f5e9 }
+.rail div { display: flex; gap: 1rem; align-items: center; justify-content: space-between; min-height: 88px; font: 600 clamp(.96rem, 1.32vw, 1.2rem) var(--mono); letter-spacing: -.03em }
+.rail b { color: var(--green); font: 1.45rem/1 sans-serif }
+.section { padding-block: clamp(4.6rem, 8.5vw, 8rem) }
+h2 { font-size: clamp(2rem, 3.65vw, 3.6rem); letter-spacing: -.046em }
+.tag + h2 { margin-top: 1.28rem }
+.flow, .install { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8%; align-items: center }
+.flow { margin-top: 3.7rem }
+article { padding-left: 2.5rem; position: relative }
+article + article { margin-top: 2rem }
+article::before { content: ""; position: absolute; width: .68rem; height: .68rem; border: 3px solid var(--ink); background: var(--mint); border-radius: 50%; left: 0; top: .31rem }
+article:nth-child(2)::before { background: var(--coral) }
+article:not(:last-child)::after { content: ""; width: 2px; background: #baccc1; height: calc(100% + .8rem); position: absolute; left: .47rem; top: 1.42rem }
+h3 { font-size: 1.43rem; letter-spacing: -.035em }
+h3 + p { font-size: 1rem; margin-top: .62rem }
+figure { border: 1px solid #c4decc; border-radius: 1.45rem; padding: 2rem 7%; background: radial-gradient(#abcdba 1px, transparent 1px) 0 0 / 16px 16px, #e1f3e6 }
+figcaption, .result, .shell > div { display: flex; gap: .64rem; align-items: center; justify-content: space-between; flex-wrap: wrap }
+figcaption { font-size: 1.1rem }
+small, code, .release, .shell { font: .9rem/1.7 var(--mono) }
+.paper { border-radius: 1rem; background: #fff; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 1.65rem; margin-block: 1.3rem }
+.paper small { font-weight: bold; color: var(--green); letter-spacing: .065em }
+.paper h3 { margin: .65rem 0 }
+.code { margin-block: 1.28rem }
+.code code { display: block; padding: .35rem .75rem; background: #ffe6dd; color: #823627; overflow-wrap: anywhere }
+.code code + code { background: #e1fae9; color: #006047 }
+.result { font-weight: 650; color: var(--green); font-size: .92rem }
+.release { text-align: right }
+#deployment { background: var(--ink); color: var(--paper) }
+#deployment .tag, .guide:hover, .shell a { color: var(--mint) }
+#deployment p { color: #c4dbce; margin-top: 1.38rem }
+.guide { display: inline-block; margin-top: 1.4rem; font-weight: 650; border-bottom: 1px solid }
+.shell { padding: 1.6rem 2rem; background: #091f18; border: 1px solid #506d5e; border-radius: 1rem }
+.shell > div { border-bottom: 1px solid #3e5549; padding-bottom: 1rem; color: var(--mint) }
+.shell button { background: transparent; color: inherit; border: 1px solid #506d5e; border-radius: .42rem; padding: .47rem .78rem; cursor: pointer }
+.shell button:hover { border-color: var(--mint) }
+.shell code { display: block; font-size: clamp(.93rem, 1.25vw, 1.08rem); line-height: 2; padding-block: 1.5rem; white-space: pre-wrap }
+.shell a:hover, #deployment .guide:hover { color: #fff }
+#online p { margin-top: 1rem; max-width: 45rem }
+#online .guide:hover { color: var(--green) }
+footer { border-top: 1px solid var(--line); padding-block: 2.25rem; flex-wrap: wrap }
+footer .brand { margin-right: auto; font-size: 1.35rem }
+
+@media (max-width: 1000px) {
+  .top { gap: 1.6rem }
+  summary span { display: none }
+  .button { padding-inline: .94rem; font-size: .95rem; gap: .7rem }
+  .flow, .install { gap: 5% }
+  .hero { grid-template-columns: 49% 51% }
+  .actions { gap: .6rem }
+  .rail b { font-size: .95rem }
+}
+@media (max-width: 800px) {
+  .top { flex-wrap: wrap; gap: .2rem; padding-top: 1rem }
+  nav { order: 3; width: 100%; justify-content: space-between; padding-block: .82rem; font-size: .91rem }
+  .brand { font-size: 1.38rem; gap: .42rem }
+  .brand img { width: 31px; height: 31px }
+  .access { gap: .94rem }
+  .button.small { gap: .3rem; padding: 0 .82rem; font-size: .88rem; min-height: 40px }
+  .hero, .flow, .install { display: flex; flex-direction: column; align-items: stretch }
+  .hero { padding-block: 3.7rem 2.2rem; width: min(88%, 550px) }
+  .diagram { margin: .95rem auto 0; width: 100% }
+  h1, :lang(zh) h1 { font-size: clamp(2.95rem, 12.8vw, 4.8rem) }
+  :lang(fr) h1 { font-size: clamp(2.6rem, 11.55vw, 4.1rem) }
+  .lead p { font-size: 1rem; margin: 0 }
+  .actions { margin-top: 1.55rem }
+  .rail div { display: grid; text-align: center; grid-template-columns: repeat(3, 1fr); gap: 1rem .25rem; padding-block: 1.6rem; font-size: .87rem }
+  .rail b { display: none }
+  .flow, .install { gap: 2.5rem }
+  .flow { margin-top: 2.3rem }
+  figure { padding: 1.3rem 5% }
+  .paper { padding: 1.15rem }
+  .shell { padding: 1.2rem }
+  footer .brand { width: 100% }
+}
+@media (max-width: 480px) {
+  .top { width: 92% }
+  .access { gap: .72rem }
+  summary { gap: 2px }
+  .hero { padding-top: 2.7rem }
+  .hero h1 { margin-block: 1.15rem }
+  .actions .button { min-height: 49px; font-size: .91rem; padding: 0 .89rem; gap: .44rem }
+  .license { margin-top: .9rem }
+  .diagram { width: 108%; margin-left: -4% }
+  .rail div { font-size: .78rem }
+  .paper code { font-size: .78rem }
+}
+@media (max-width: 370px) {
+  .button.small span { display: none }
+  .access { gap: .5rem }
+  .actions .button { padding-inline: .58rem }
+  .rail div { font-size: .7rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  .lead, .diagram { animation: none }
+  .button { transition: none }
+}

@@ -2,6 +2,9 @@
 
 ---
 ### Unreleased
+#### Hosted service
+ - Git SSH on gitcandy.com now listens on port 22. Existing remotes using `:2222` should omit that port. The host key and self-hosted defaults are unchanged.
+
 #### Summary
  - Completed the ASP.NET Core 10 migration baseline with EF Core, ASP.NET Core Identity, SQLite runtime migrations, SQL Server migration SQL, nullable analysis, architecture gates, and a single-process Web/SSH/background host.
  - Completed Git Smart HTTP and built-in SSH clone/fetch/push, protocol v2 forwarding, large-pack streaming, unified repository/path authorization, stable namespace aliases, and Git LFS basic transfer.
@@ -14,6 +17,7 @@
  - Completed M15 remote account connections and one-way mirrors with durable jobs, provider webhooks, owner operations, credential lifecycle, failure recovery, and three-provider acceptance fixtures.
 
 #### Added
+ - Linked the Chinese, English and French GitCandy product pages directly to sign-in and repository exploration. The login form now respects the self-registration setting. Signing out from the account menu returns to the public home page.
  - Added an anonymous, PathBase-compatible `/help` center generated at build time from 13 canonical Markdown guides covering accounts, workspace, repositories, Git/LFS, collaboration, security, providers, deployment, recovery, API, webhooks, MCP availability, and architecture.
  - Added a complete 88-document inventory with owner, audience, public, canonical, archived, version, and permalink metadata, keeping migration records and roadmap snapshots out of current navigation.
  - Added a pinned JekyllNet 0.2.5 local tool, self-hosted responsive theme, local search metadata, help release manifest, security/cache/content-type headers, path-boundary handling, and desktop/mobile browser coverage.

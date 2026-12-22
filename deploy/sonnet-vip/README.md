@@ -1,4 +1,6 @@
-# gitcandy.com on sonnet.vip
+# gitcandy.com on sonnet.vip（历史部署）
+
+> 2026-12-23 起，`gitcandy.com` 使用独立 A 记录，直接指向英国实例。下文仅供核对旧环境及恢复历史数据使用。切勿用旧 CNAME 覆盖现网记录。当前入口、发布目录与核验步骤见[英国站部署记录](../../docs/gitcandy-com.md)。
 
 本 profile 将 GitCandy 部署到 `192.220.46.211`，复用服务器现有 Caddy 和 SonnetDB，不启动第二套反向代理或数据库。
 
@@ -16,7 +18,7 @@ GitCandy 与 Caddy 通过外部网络 `sonnet-gitcandy-edge` 通信；GitCandy �
 
 ## 前置条件
 
-1. 保持 `gitcandy.com` 指向 `sonnet.vip` 的 CNAME；当前已解析到 `192.220.46.211`。部署前再次确认解析结果，且不要再添加冲突的 A/AAAA 记录。
+1. 此拓扑当年通过 `gitcandy.com CNAME sonnet.vip` 到达 `192.220.46.211`。该别名现在会跟随其他业务的入口变动，不能用于定位旧主机或回滚数据。
 2. 在云防火墙和主机防火墙开放 TCP `2222`；80/443 已由现有 Caddy 使用。
 3. 使用服务器侧 secret 配置 `GITCANDY_SONNETDB_TOKEN`，不得提交 token 或 SonnetDB 配置文件中的密钥。
 4. 构建仓库前执行 `git submodule update --init --recursive`，GitCandy 当前直接引用 `external/SonnetDB` 中已修复的 EF provider。

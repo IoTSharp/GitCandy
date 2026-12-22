@@ -79,7 +79,7 @@
                             <i data-lucide="file-key"></i> SSH keys
                         </a>
                         <hr class="popover-divider" />
-                        <form asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@currentUrl" method="post">
+                        <form asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Content("~/")" method="post">
                             <button type="submit"><i data-lucide="log-out"></i> @Text["Shared_Logout"]</button>
                         </form>
                     </div>

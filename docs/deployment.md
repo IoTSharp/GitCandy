@@ -2,6 +2,8 @@
 
 本指南对应 ROADMAP Milestone 8。当前正式支持 Docker Compose、Linux systemd 服务和 Windows Service 三种部署方式，不支持 IIS in-process、IIS out-of-process 或旧 ASP.NET MVC5 的 IIS 发布流程。
 
+公共站点的 DNS、运行目录和登录验收记录见 [gitcandy.com 英国站](gitcandy-com.md)。下文介绍通用的自托管方式。
+
 ## 发布产物和镜像
 
 推送 `v*` tag 后，GitHub Actions 创建 Release 并发布：

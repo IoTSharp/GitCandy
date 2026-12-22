@@ -1,4 +1,5 @@
 @model LoginViewModel
+@inject Microsoft.Extensions.Options.IOptions<GitCandyApplicationOptions> ApplicationOptions
 @{
     ViewData["Title"] = "Sign in";
     var returnUrl = ViewData["returnUrl"] as string;
@@ -25,9 +26,16 @@
         </label>
         <div class="form-actions">
             <button type="submit" class="primary-button"><i data-lucide="log-in"></i> Sign in</button>
-            <a asp-action="Create">Create account</a>
+            @if (ApplicationOptions.Value.AllowRegisterUser)
+            {
+                <a asp-action="Create">Create account</a>
+            }
             <a asp-action="Forgot">Forgot password?</a>
         </div>
+        @if (!ApplicationOptions.Value.AllowRegisterUser)
+        {
+            <p class="page-subtitle">Self-registration is closed. Contact your administrator for an account.</p>
+        }
     </form>
     @if (Model.ExternalProviders.Count > 0)
     {

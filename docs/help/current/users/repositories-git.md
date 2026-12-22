@@ -10,7 +10,7 @@ audience: users
 public: true
 archived: false
 version: current
-updated: 2026-07-14
+updated: 2026-12-23
 canonical: docs/help/current/users/repositories-git.md
 ---
 
@@ -20,13 +20,15 @@ canonical: docs/help/current/users/repositories-git.md
 
 ## 创建和克隆
 
-创建仓库时选择 owner、名称、描述和可见性。Canonical URL 为：
+创建仓库时选择 owner、名称、描述和可见性。gitcandy.com 的 Git SSH 使用标准端口 `22`，克隆地址可以省略端口号。
 
 ```text
-Web:  https://git.example.com/{namespace}/{repository}
-HTTP: https://git.example.com/{namespace}/{repository}.git
-SSH:  ssh://git@git.example.com:2222/{namespace}/{repository}.git
+Web:   https://gitcandy.com/{namespace}/{repository}
+HTTPS: https://gitcandy.com/{namespace}/{repository}.git
+SSH:   ssh://git@gitcandy.com/{namespace}/{repository}.git
 ```
+
+已有仓库若仍使用 `gitcandy.com:2222`，可用 `git remote set-url origin ssh://git@gitcandy.com/acme/demo.git` 更新地址。请将 `acme/demo` 换成实际的命名空间和仓库名。自托管实例请使用管理员配置的域名和 SSH 端口。
 
 HTTP 私有仓库可使用用户名和密码，或带 `git:read`/`git:write` scope 的 PAT。SSH 只接受已登记的公钥，不提供交互 shell、SFTP、端口转发或密码登录。
 
