@@ -87,8 +87,11 @@ jobs:
       - name: Smoke Linux service package
         if: matrix.rid == 'linux-x64'
         shell: bash
+        working-directory: dist/app
         run: |
           root="$(mktemp -d)"
+          test -s wwwroot/assets/app.css
+          test -s wwwroot/assets/app.js
           mkdir -p "$root/repositories" "$root/cache" "$root/keys"
           ASPNETCORE_URLS=http://127.0.0.1:15080 \
           GitCandy__Application__EnableSsh=false \
@@ -98,14 +101,14 @@ jobs:
           GitCandy__Application__SshHostKeyPath="$root/ssh.xml" \
           GitCandy__Application__DataProtectionKeysPath="$root/keys" \
           ConnectionStrings__GitCandy="Data Source=$root/GitCandy.db" \
-          ./dist/app/GitCandy > "$root/app.log" 2>&1 &
+          ./GitCandy > "$root/app.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for attempt in {1..60}; do
             if curl --fail --silent http://127.0.0.1:15080/health/live; then
               curl --fail --silent --location http://127.0.0.1:15080/help/ >/dev/null
               curl --fail --silent http://127.0.0.1:15080/help/help-manifest.json >/dev/null
-              test -f dist/app/wwwroot/help/help-manifest.json
+              test -s wwwroot/help/help-manifest.json
               exit 0
             fi
             sleep 1
@@ -127,7 +130,11 @@ jobs:
           $env:GitCandy__Application__SshHostKeyPath = Join-Path $root 'ssh.xml'
           $env:GitCandy__Application__DataProtectionKeysPath = Join-Path $root 'keys'
           $env:ConnectionStrings__GitCandy = "Data Source=$(Join-Path $root 'GitCandy.db')"
-          $process = Start-Process dist/app/GitCandy.exe -WindowStyle Hidden -PassThru
+          $app = (Resolve-Path dist/app).Path
+          if (!(Test-Path "$app/wwwroot/assets/app.css") -or !(Test-Path "$app/wwwroot/assets/app.js")) {
+            throw 'Missing GitCandy web assets.'
+          }
+          $process = Start-Process "$app/GitCandy.exe" -WorkingDirectory $app -WindowStyle Hidden -PassThru
           try {
             foreach ($attempt in 1..60) {
               try {

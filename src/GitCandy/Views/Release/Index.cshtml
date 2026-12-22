@@ -1,0 +1,6 @@
+@model ReleaseIndexViewModel
+@{ ViewData["Title"] = $"Releases - {Model.Repository.RepositorySlug}"; ViewData["CanonicalUrl"] = Model.Repository.CanonicalPath; }
+<partial name="~/Views/Repository/_RepositoryNavigation.cshtml" model="Model.Repository.RepositorySlug" />
+<header class="page-heading"><div><h1>Releases</h1><p>@Model.Repository.NamespaceSlug/@Model.Repository.RepositorySlug</p></div>@if (Model.CanWrite) { <a class="primary-button" asp-action="Create"><i data-lucide="plus"></i> New release</a> }</header>
+@if (Model.Releases.Count == 0) { <div class="empty-state"><div><i data-lucide="package-open"></i><h2>No releases</h2></div></div> }
+else { <div class="entity-list">@foreach (var item in Model.Releases) { <article class="entity-row"><div><a asp-action="Detail" asp-route-releaseId="@item.Id"><strong>@item.Name</strong></a><p><code>@item.TagName</code> · @item.TagCommitSha[..12] · @item.CreatedAt.ToString("u")</p></div>@if (item.IsDraft) { <span class="status-badge">Draft</span> }</article> }</div> }

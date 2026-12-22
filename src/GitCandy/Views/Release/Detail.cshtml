@@ -1,0 +1,12 @@
+@model ReleaseDetailViewModel
+@{ ViewData["Title"] = Model.Release.Name; ViewData["CanonicalUrl"] = Model.Repository.CanonicalPath; }
+<partial name="~/Views/Repository/_RepositoryNavigation.cshtml" model="Model.Repository.RepositorySlug" />
+<header class="page-heading"><div><h1>@Model.Release.Name</h1><p><code>@Model.Release.TagName</code> · @Model.Release.TagCommitSha[..12] · @Model.Release.CreatedAt.ToString("u")</p></div><a class="btn" asp-action="Index"><i data-lucide="arrow-left"></i> Releases</a></header>
+<section class="markdown-body">@Html.Raw(Model.Release.BodyHtml)</section>
+<section><h2>Assets</h2>
+@if (Model.Release.Assets.Count == 0) { <div class="empty-state"><div><i data-lucide="paperclip"></i><h3>No assets</h3></div></div> }
+else { <div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Size</th><th>SHA-256</th><th>Downloads</th><th></th></tr></thead><tbody>
+@foreach (var asset in Model.Release.Assets) { <tr><td><a asp-action="Download" asp-route-assetId="@asset.Id">@asset.FileName</a></td><td>@asset.Length.ToString("N0")</td><td><code>@asset.Sha256</code></td><td>@asset.DownloadCount</td><td>@if (Model.CanWrite) { <form asp-action="DeleteAsset" asp-route-assetId="@asset.Id" asp-route-releaseId="@Model.Release.Id" method="post"><button class="icon-button" type="submit" aria-label="Delete asset" data-tooltip="Delete"><i data-lucide="trash-2"></i></button></form> }</td></tr> }
+</tbody></table></div> }
+@if (Model.CanWrite) { <form asp-action="AddAsset" asp-route-releaseId="@Model.Release.Id" method="post" enctype="multipart/form-data" class="inline-form"><input type="file" name="Asset.File" required /><button class="btn" type="submit"><i data-lucide="upload"></i> Upload</button></form> }
+</section>

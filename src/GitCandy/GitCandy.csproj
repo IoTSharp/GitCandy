@@ -31,11 +31,14 @@
 
   <ItemGroup>
     <ClientAssetSource Include="ClientApp\app.css;ClientApp\app.js" />
+    <!-- 干净检出在计算项目项时还没有生成前端包。 -->
+    <Content Remove="wwwroot\assets\app.css;wwwroot\assets\app.js" />
+    <Content Include="wwwroot\assets\app.css;wwwroot\assets\app.js" CopyToPublishDirectory="PreserveNewest" />
     <HelpSiteInput Include="$(HelpSiteSource)\**\*" />
   </ItemGroup>
 
   <Target Name="BuildClientAssets"
-          BeforeTargets="Build"
+          BeforeTargets="PrepareForBuild"
           Condition="'$(SkipClientAssetsBuild)' != 'true'"
           Inputs="ClientApp\package-lock.json;@(ClientAssetSource)"
           Outputs="wwwroot\assets\app.css;wwwroot\assets\app.js">
@@ -50,7 +53,7 @@
           Outputs="$(IntermediateOutputPath)help-site.stamp">
     <RemoveDir Directories="$(IntermediateOutputPath)help-site" />
     <MakeDir Directories="$(IntermediateOutputPath)help-site" />
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
           Command="dotnet tool run jekyllnet build --source &quot;$(HelpSiteSource)&quot; --destination &quot;$(IntermediateOutputPath)help-site&quot;" />
     <WriteLinesToFile File="$(IntermediateOutputPath)help-site.stamp" Lines="JekyllNet 0.2.5" Overwrite="true" />
   </Target>

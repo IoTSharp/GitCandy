@@ -1,0 +1,9 @@
+@model ReleaseFormViewModel
+@{ ViewData["Title"] = "New release"; }
+<header class="page-heading"><div><h1>New release</h1></div><a class="btn" asp-action="Index"><i data-lucide="arrow-left"></i> Releases</a></header>
+<form asp-action="Create" method="post" class="account-form"><div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="form-field"><label asp-for="TagName"></label><input asp-for="TagName" autocomplete="off" /><span asp-validation-for="TagName"></span></div>
+<div class="form-field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name"></span></div>
+<div class="form-field"><label asp-for="Body"></label><textarea asp-for="Body" rows="12"></textarea><span asp-validation-for="Body"></span></div>
+<label><input asp-for="IsDraft" /> @Html.DisplayNameFor(model => model.IsDraft)</label>
+<button class="primary-button" type="submit"><i data-lucide="tag"></i> Create release</button></form>

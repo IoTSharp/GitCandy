@@ -9,6 +9,10 @@
     { "path": "LICENSE.md", "owner": "maintainers", "audience": "all", "public": false, "canonical": "LICENSE.md", "archived": false, "version": "current", "permalink": null },
     { "path": "docs/database-providers.md", "owner": "data", "audience": "administrators, operators", "public": false, "canonical": "docs/help/current/admin/providers.md", "archived": false, "version": "current", "permalink": null },
     { "path": "docs/deployment.md", "owner": "operations", "audience": "operators", "public": false, "canonical": "docs/help/current/operations/deployment.md", "archived": false, "version": "current", "permalink": null },
+    { "path": "docs/gitcandy-com.md", "owner": "operations", "audience": "operators", "public": false, "canonical": "docs/gitcandy-com.md", "archived": false, "version": "current", "permalink": null },
+    { "path": "docs/website/index.md", "owner": "product", "audience": "visitors", "public": false, "canonical": "docs/website/index.md", "archived": false, "version": "current", "permalink": null },
+    { "path": "docs/website/en.md", "owner": "product", "audience": "visitors", "public": false, "canonical": "docs/website/en.md", "archived": false, "version": "current", "permalink": null },
+    { "path": "docs/website/fr.md", "owner": "product", "audience": "visitors", "public": false, "canonical": "docs/website/fr.md", "archived": false, "version": "current", "permalink": null },
     { "path": "docs/design/m9-090-ui-foundation.md", "owner": "web", "audience": "maintainers", "public": false, "canonical": "docs/design/m9-090-ui-foundation.md", "archived": true, "version": "m9", "permalink": null },
     { "path": "docs/design/m9-ui-implementation.md", "owner": "web", "audience": "maintainers", "public": false, "canonical": "docs/design/m9-ui-implementation.md", "archived": true, "version": "m9", "permalink": null },
 
