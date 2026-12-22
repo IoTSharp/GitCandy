@@ -313,6 +313,7 @@ jobs:
 
   github-release:
     name: Create GitHub Release
+    timeout-minutes: 15
     needs:
       - service-packages
       - migration-sql
@@ -324,9 +325,23 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: release
+          # Buildx also uploads a .dockerbuild record that is not a release archive.
+          pattern: "{service-linux-x64,service-win-x64,migration-sql,container-image}"
           merge-multiple: true
 
       - name: Create release and upload assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" release/* --generate-notes --verify-tag
+        run: |
+          prefix="release/gitcandy-${GITHUB_REF_NAME#v}"
+          assets=(
+            "$prefix-linux-x64.tar.gz"
+            "$prefix-win-x64.zip"
+            "$prefix-migration-sql.zip"
+            "$prefix-compose.zip"
+            "$prefix-linux-amd64-image.tar.gz"
+          )
+          for file in "${assets[@]}"; do
+            test -s "$file" || { echo "::error::Missing or empty release file $file"; exit 1; }
+          done
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --generate-notes --verify-tag
