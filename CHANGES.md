@@ -2,6 +2,13 @@
 
 ---
 ### Unreleased
+
+### GitCandy v0.3.0 · 2026-12-23
+
+[GitHub Release](https://github.com/IoTSharp/GitCandy/releases/tag/v0.3.0) · [Compare v0.2 with v0.3.0](https://github.com/IoTSharp/GitCandy/compare/v0.2...v0.3.0)
+
+This is the first tagged ASP.NET Core edition. Existing MVC 5 installations need a planned migration to the new Identity and repository model. Back up all state before upgrading. See the [deployment guide](docs/deployment.md) and [provider-specific upgrade notes](docs/database-providers.md).
+
 #### Hosted service
  - Git SSH on gitcandy.com now listens on port 22. Existing remotes using `:2222` should omit that port. The host key and self-hosted defaults are unchanged.
 
@@ -77,6 +84,9 @@
  - Pull-mirrored repositories now deny local Web, HTTP Git, built-in SSH, OpenSSH, merge, branch, and tag writes while the remote-authoritative mirror is enabled.
 
 #### Fixed
+ - Included all three repository release views in clean checkouts. Corrected the help build directory and registered generated client assets before packaging.
+ - Restored generated integer keys in SonnetDB create-table migrations. Existing databases retain their current schema. Verify an isolated restore before upgrading.
+ - Aligned EF Core, ASP.NET Core and .NET dependencies with the 10.0.16 servicing release. Updated HTML sanitization and the transitive dependencies flagged by NuGet audit.
  - Fixed one-way mirror ref policy so moving an existing tag is always classified as divergence instead of a branch-like fast-forward, and push-mirror pruning now removes filtered remote-only refs in bounded batches during initial reconciliation.
  - Fixed unchanged team-role submissions so they no longer create misleading no-op governance audit records.
  - Fixed the enterprise connection and connection-test Lucide icons so the new team and enterprise pages render without browser console warnings.

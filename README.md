@@ -1,111 +1,99 @@
-# GitCandy
+<p align="center">
+  <a href="https://gitcandy.com/"><img src="docs/website/brand/gitcandy-mark.svg" width="96" height="96" alt="GitCandy"></a>
+</p>
 
-GitCandy is a lightweight self-hosted Git service built on ASP.NET Core 10 MVC and EF Core. One GitCandy process hosts the Web UI, Git Smart HTTP, the built-in SSH server, Quartz jobs, and background entry points.
+<h1 align="center">GitCandy</h1>
 
-## Supported deployments
+<p align="center">
+  Host Git repositories, review changes and ship releases on your own server.
+</p>
 
-- Docker Compose using `ghcr.io/iotsharp/gitcandy` or `iotsharp/gitcandy` from Docker Hub.
-- Linux x64 as a self-contained systemd service.
-- Windows x64 as a self-contained Windows Service.
+<p align="center">
+  <strong><a href="https://gitcandy.com/">gitcandy.com</a></strong> ·
+  <a href="https://gitcandy.com/explore">Explore</a> ·
+  <a href="https://gitcandy.com/Account/Login">Sign in</a> ·
+  <a href="https://gitcandy.com/help/">Help</a> ·
+  <a href="https://github.com/IoTSharp/GitCandy/releases/latest">Download</a>
+</p>
 
-IIS deployment is not supported. Put a TLS reverse proxy in front of GitCandy when exposing the Web UI because Identity cookies are Secure-only.
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-cn.md">简体中文</a> ·
+  <a href="ROADMAP.md">Roadmap</a> · <a href="CHANGES.md">Changelog</a> ·
+  <a href="LICENSE.md">MIT license</a>
+</p>
 
-## Docker Compose
+GitCandy is a self-hosted Git service built with ASP.NET Core 10 and EF Core. One process serves the web interface, Git over HTTP and SSH, and background jobs. SQLite is the default database. You can run a small installation without a separate database server or an external SSH daemon.
+
+## Use GitCandy online
+
+Browse [public repositories](https://gitcandy.com/explore) and the [help center](https://gitcandy.com/help/) without an account. On [gitcandy.com](https://gitcandy.com/), signing in takes you to [your workspace](https://gitcandy.com/me). Self-registration on this instance is currently closed. If you need accounts for your team, you can run your own instance.
+
+## From a push to a release
+
+| Task | What you can do |
+| --- | --- |
+| Host code | Create private or public repositories under a user or team, push over HTTPS or built-in SSH, and track large files with Git LFS. |
+| Review changes | Link issues to pull requests, review individual lines, require approvals and protect branches. A default-branch push can close a referenced issue. |
+| Plan work | Manage actionable tasks in `/me`, read notifications separately and follow repository activity. Public profiles expose public content only. |
+| Publish | Create a release from a tag, attach downloads and send signed webhooks to external build services. |
+| Mirror Git refs | Connect GitHub, GitLab or Gitee. Choose one-way pull or push, inspect failures and retry a job from repository settings. Mirrors cover branches and tags, excluding LFS objects, issues and pull requests. |
+
+## Run your own instance
+
+Download the Compose archive from [GitHub Releases](https://github.com/IoTSharp/GitCandy/releases). Extract it, copy the example settings and pin `GITCANDY_IMAGE` in `.env` to the version you intend to run. For a source build, see [Development](#development).
 
 ```bash
 cp .env.example .env
+# Set GITCANDY_IMAGE in .env before pulling.
 docker compose pull
 docker compose up -d
 docker compose ps
+curl --fail http://127.0.0.1:8080/health/ready
 ```
 
-For automatic HTTPS with Caddy, set `GITCANDY_DOMAIN` to a DNS name that points at the host and start the TLS overlay:
+Compose maps HTTP to `8080` and Git SSH to `2222`. Data lives in the `gitcandy-data` volume. **Use HTTPS for web sign-in.** Identity cookies require a secure connection. To use the bundled Caddy configuration, point your domain at the server and make ports 80 and 443 reachable.
 
 ```bash
 GITCANDY_DOMAIN=git.example.com docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
 ```
 
-From a source checkout, `docker compose up --build -d` automatically loads the build settings from `docker-compose.override.yml`. The Release Compose package omits that override and pulls the prebuilt image.
+Prefer a native service? See the [deployment guide](docs/deployment.md) for Linux x64 with systemd, Windows x64 as a Windows Service, database configuration and backup procedures. IIS hosting is unsupported.
 
-GitCandy checks for pending EF Core migrations and upgrades the SQLite/Identity database before Web, SSH, and background services start. Persistent state is stored in the `gitcandy-data` volume. HTTP and SSH default to host ports `8080` and `2222`.
+## Clone a repository
 
-Images are published to both registries:
+Replace `acme/demo` with your user or team namespace and repository name. Add your SSH public key to your account before using SSH.
 
-```bash
-docker pull ghcr.io/iotsharp/gitcandy:latest
-docker pull iotsharp/gitcandy:latest
-```
+| Connection | Example remote |
+| --- | --- |
+| gitcandy.com over HTTPS | `https://gitcandy.com/acme/demo.git` |
+| gitcandy.com over SSH (port 22) | `ssh://git@gitcandy.com/acme/demo.git` |
+| Self-hosted Compose over SSH (default port 2222) | `ssh://git@git.example.com:2222/acme/demo.git` |
 
-Tagged GitHub Releases also contain Linux and Windows service packages, migration SQL, Compose files, and a loadable image archive.
+If your existing gitcandy.com remote specifies `:2222`, update it with `git remote set-url origin ssh://git@gitcandy.com/acme/demo.git`. Use the current namespace and the `.git` suffix. See the [namespace migration guide](docs/migration/m10-stable-namespaces.md) for legacy paths and renames.
 
-## Repository URLs
+## Operate and upgrade
 
-The canonical repository page is `/{namespace}/{repository}`. Git Smart HTTP and LFS use `/{namespace}/{repository}.git`; SSH uses `ssh://git@host:port/{namespace}/{repository}.git`. A namespace belongs to an Identity user or team and is case-insensitively unique across both owner types.
-
-Repository routes are a direct cutover. Legacy `/git/{project}[.git]`, `/Repository/...` browsing routes, no-suffix HTTP/SSH Git remotes, and retained rename aliases are not served or redirected. They return not found; clients must update their remote to the current namespace/repository `.git` URL.
-
-Name history defaults are configured under `GitCandy:Namespaces`:
-
-```json
-{
-  "AliasRetentionDays": 365,
-  "RenameLimit": 3,
-  "RenameWindowDays": 7
-}
-```
-
-The rename limit applies to successful user/team namespace slug changes in a rolling window. Display-name changes do not create aliases or consume the limit. See [the M10 migration record](docs/migration/m10-stable-namespaces.md) before upgrading an existing database.
-
-## Repository Issues
-
-Each readable repository exposes an Issue workspace at `/{namespace}/{repository}/issues`. Authenticated readers can create and discuss Issues; authors, assignees, repository owners, and administrators receive the corresponding edit and state-management permissions. Private repository Issue routes, references, and inbox notifications always recheck repository read access.
-
-Issue descriptions and comments use restricted CommonMark with fenced code blocks and task lists. Raw HTML is disabled and rendered HTML is sanitized before storage. Repository owners can manage labels, milestones, assignees, relations, subscriptions, and discussion locks. Templates live at `.gitcandy/ISSUE_TEMPLATE/{name}.md`; `default.md` is used when no name is supplied. Successful Smart HTTP or built-in SSH pushes apply `fixes #N`, `closes #N`, and `resolves #N` from the default branch HEAD idempotently.
-
-See [the M11 migration record](docs/migration/m11-issues.md) for schema, dependency, backup, and rollback details.
-
-## Personal workspace and discovery
-
-Signed-in users enter the private `/me` workspace, which keeps actionable Todos, followed activity, repositories needing attention, unified notifications, team context, and public recommendations separate from the public `/{username}` profile. `/todos` owns complete/restore/snooze state; reading `/notifications` never completes a Todo.
-
-Public profiles expose only repositories, Stars, Packages, and public team context. `/explore` reads only anonymously accessible repositories from versioned recommendation snapshots, with deterministic fallback ordering. See [the M12.7 acceptance record](docs/migration/m12-7-workspace-discovery.md) for privacy, metrics, migrations, and rollback details.
-
-Canonical repositories expose `/branches`, `/tags`, and `/contributors`. Writers can delete non-default branches and tags through antiforgery-protected forms; ref validation and default-branch protection are enforced again by the Git service.
-
-## Operations
-
-- Version-matched, anonymous help center: `/help/`
-- Liveness: `/health/live`
-- Readiness: `/health/ready`
-- OpenTelemetry tracing, metrics, and logging with optional OTLP export
-- Optional migration-only command: `GitCandy --migrate`
-- Detailed deployment, configuration, backup, restore, and rollback guide: [docs/deployment.md](docs/deployment.md)
-- Database provider notes: [docs/database-providers.md](docs/database-providers.md)
-- `gitcandy.com` on the existing sonnet.vip host: [deploy/sonnet-vip/README.md](deploy/sonnet-vip/README.md)
-- `gitcandy.com` production acceptance evidence: [docs/migration/m12-6-sonnetdb-production-acceptance.md](docs/migration/m12-6-sonnetdb-production-acceptance.md)
-- Active product roadmap: [ROADMAP.md](ROADMAP.md)
-- Completed milestones and documentation index: [docs/roadmap/completed-milestones.md](docs/roadmap/completed-milestones.md)
-- Changes: [CHANGES.md](CHANGES.md)
+- Check `/health/live` for the running process and `/health/ready` for the database, storage, Git backend and SSH listener. OpenTelemetry can export telemetry over OTLP.
+- Back up the database, repositories, LFS files, SSH host key and Data Protection keys together before upgrading. Startup applies pending migrations. Use `GitCandy --migrate` to run them separately.
+- Read the [upgrade and rollback guide](docs/deployment.md), [database notes](docs/database-providers.md) and [release history](CHANGES.md) before moving from a legacy installation.
 
 ## Development
 
-.NET 10 SDK and Node.js 20 or later are required. Node bundles the application assets, while the pinned JekyllNet local tool generates `/help` from `docs/help`. Published deployments require neither Node, JekyllNet, nor a CDN.
+Use the .NET 10 SDK, Git and Node.js 20 or later. Clone with submodules so that the SonnetDB provider builds against the revision pinned by GitCandy.
 
 ```bash
+git clone --recurse-submodules https://github.com/IoTSharp/GitCandy.git
+cd GitCandy
 dotnet tool restore
 dotnet restore GitCandy.slnx
 dotnet build GitCandy.slnx
 dotnet test GitCandy.slnx
 ```
 
-The client bundle and help site are rebuilt incrementally by MSBuild. Generated help HTML is copied only to build/publish output and must not be committed. See [the M9 UI implementation record](docs/design/m9-ui-implementation.md) and [the M15.5 help-center acceptance record](docs/migration/m15-5-help-center.md) for asset, documentation, validation, and rollback details.
+For an existing checkout, run `git submodule update --init --recursive`. To build locally with Docker, run `docker compose up --build -d` from the repository root.
 
-`GitCandy.slnx` is the only active solution. The retired MVC5 source remains available through Git history, while its behavior baselines remain under `docs/migration`.
+The client bundle comes from [ClientApp](src/GitCandy/ClientApp). JekyllNet builds the [help center](docs/help) and [product website](docs/website) from separate sources. Published services serve their own assets without Node.js or a CDN.
 
-## Acknowledgements
+[Report a bug](https://github.com/IoTSharp/GitCandy/issues) · [Completed milestones](docs/roadmap/completed-milestones.md) · [Hosted deployment](docs/gitcandy-com.md)
 
-Thanks to [sonnet.vip](https://sonnet.vip/) for providing the server resources used by the GitCandy deployment.
-
-## License
-
-MIT. See [LICENSE.md](LICENSE.md).
+GitCandy is released under the [MIT license](LICENSE.md). Thanks to [sonnet.vip](https://sonnet.vip/) for supporting the hosted instance.

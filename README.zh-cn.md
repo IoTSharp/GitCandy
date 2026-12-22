@@ -1,75 +1,99 @@
-# GitCandy
+<p align="center">
+  <a href="https://gitcandy.com/"><img src="docs/website/brand/gitcandy-mark.svg" width="96" height="96" alt="GitCandy"></a>
+</p>
 
-GitCandy 是基于 ASP.NET Core 10 MVC 与 EF Core 的轻量自托管 Git 服务。单个 GitCandy 进程承载 Web UI、Git Smart HTTP、内置 SSH、Quartz 调度和后台任务入口。
+<h1 align="center">GitCandy</h1>
 
-## 支持的部署方式
+<p align="center">
+  在自己的服务器上托管代码、评审改动、发布版本。
+</p>
 
-- Docker Compose，可使用 GHCR 的 `ghcr.io/iotsharp/gitcandy` 或 Docker Hub 的 `iotsharp/gitcandy`。
-- Linux x64 自包含包，以 systemd 服务运行。
-- Windows x64 自包含包，以 Windows Service 运行。
+<p align="center">
+  <strong><a href="https://gitcandy.com/">gitcandy.com</a></strong> ·
+  <a href="https://gitcandy.com/explore">浏览仓库</a> ·
+  <a href="https://gitcandy.com/Account/Login">登录</a> ·
+  <a href="https://gitcandy.com/help/">帮助中心</a> ·
+  <a href="https://github.com/IoTSharp/GitCandy/releases/latest">下载</a>
+</p>
 
-不支持 IIS 部署。对外提供 Web UI 时必须在 GitCandy 前配置 TLS 反向代理，因为 Identity cookie 仅允许通过 HTTPS 发送。
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> ·
+  <a href="ROADMAP.md">路线图</a> · <a href="CHANGES.md">更新记录</a> ·
+  <a href="LICENSE.md">MIT 许可证</a>
+</p>
 
-## Docker Compose
+GitCandy 是基于 ASP.NET Core 10 和 EF Core 的自托管 Git 服务。一个进程就能提供网页、Git HTTP、内置 SSH 和后台任务。默认使用 SQLite，小团队可以省去单独维护数据库服务器和 Git SSH 守护进程的工作。
+
+## 在线使用
+
+访问 [gitcandy.com](https://gitcandy.com/) 即可浏览[公开仓库](https://gitcandy.com/explore)和[帮助中心](https://gitcandy.com/help/)。已有账号的用户点击右上角「登录」即可进入[个人工作台](https://gitcandy.com/me)。线上实例暂未开放自助注册。需要自行管理成员和仓库的团队可以部署自己的实例。
+
+## 从提交到发布
+
+| 任务 | 可以做什么 |
+| --- | --- |
+| 托管代码 | 在个人或团队名下创建公开、私有仓库，通过 HTTPS 或内置 SSH 推送，用 Git LFS 管理大文件。 |
+| 评审改动 | 关联 Issue 和 Pull Request，逐行讨论代码，设置审批人数和分支保护规则。向默认分支推送时可自动关闭关联的 Issue。 |
+| 安排工作 | 在 `/me` 处理待办、查看通知、跟进仓库动态。读过通知后，待办仍会保留，直到你主动完成它。 |
+| 发布版本 | 从标签创建 Release，附上下载文件，通过签名 Webhook 通知外部构建服务。 |
+| 单向镜像 | 连接 GitHub、GitLab 或 Gitee，选择拉取或推送方向，在仓库设置中检查失败原因并重试。镜像同步分支和标签，不包含 LFS 对象、Issue 或合并请求。 |
+
+## 部署自己的实例
+
+从 [GitHub Releases](https://github.com/IoTSharp/GitCandy/releases) 下载并解压 Compose 包。复制配置文件后，先在 `.env` 中把 `GITCANDY_IMAGE` 设为准备运行的版本。需要从源码构建时，参见下方的[开发说明](#开发说明)。
 
 ```bash
 cp .env.example .env
+# 在 .env 中设置 GITCANDY_IMAGE 后再拉取镜像
 docker compose pull
 docker compose up -d
 docker compose ps
+curl --fail http://127.0.0.1:8080/health/ready
 ```
 
-在源码目录可执行 `docker compose up --build -d`，Compose 会自动加载 `docker-compose.override.yml` 中的构建参数。Release Compose 包不包含该重载文件，默认直接拉取预构建镜像。
-
-GitCandy 会在 Web、SSH 和后台服务启动前检查 EF Core pending migrations，并自动创建或升级 SQLite/Identity 数据库。持久状态位于 `gitcandy-data` volume；HTTP 和 SSH 默认映射到宿主机 `8080` 与 `2222` 端口。
-
-两个镜像仓库都可以拉取：
+Compose 默认映射 HTTP `8080` 和 Git SSH `2222`，持久化数据存放在 `gitcandy-data` 卷中。**网页登录需要 HTTPS**，浏览器只会通过安全连接发送身份 Cookie。使用随包提供的 Caddy 配置前，先把自己的域名解析到服务器，并确保 80 和 443 端口可达。
 
 ```bash
-docker pull ghcr.io/iotsharp/gitcandy:latest
-docker pull iotsharp/gitcandy:latest
+GITCANDY_DOMAIN=git.example.com docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
 ```
 
-带 tag 的 GitHub Release 同时提供 Linux/Windows 服务包、migration SQL、Compose 文件和可通过 `docker load` 导入的镜像归档。
+GitCandy 也可以作为 Linux x64 的 systemd 服务或 Windows x64 的 Windows 服务运行。安装、数据库配置、备份与回滚步骤见[部署指南](docs/deployment.md)。目前不支持 IIS 托管。
 
-## 个人工作台与仓库发现
+## 克隆仓库
 
-登录用户默认进入私人 `/me` 工作台，Todo、动态 Feed、需要关注的仓库、统一通知、团队上下文和公开推荐保持独立语义；读取通知不会完成 Todo。`/{username}` 公开个人页只允许 repositories、stars、packages、teams，`/explore` 只读取匿名可访问的公开仓库和版本化推荐快照。
+把下表中的 `acme/demo` 换成自己的命名空间和仓库名。使用 SSH 前，先在个人账号中登记 SSH 公钥。
 
-隐私、指标、migration 和回滚说明见 [M12.7 验收记录](docs/migration/m12-7-workspace-discovery.md)。
+| 连接方式 | 仓库地址示例 |
+| --- | --- |
+| 官网 HTTPS | `https://gitcandy.com/acme/demo.git` |
+| 官网 Git SSH，端口 22 | `ssh://git@gitcandy.com/acme/demo.git` |
+| 自托管 Compose，默认端口 2222 | `ssh://git@git.example.com:2222/acme/demo.git` |
 
-## 运维入口
+如果原有地址仍带 `gitcandy.com:2222`，可运行 `git remote set-url origin ssh://git@gitcandy.com/acme/demo.git` 更新。仓库地址使用当前命名空间并保留 `.git` 后缀。旧路径和改名规则见[命名空间迁移说明](docs/migration/m10-stable-namespaces.md)。
 
-- 随应用版本发布、允许匿名访问的帮助中心：`/help/`
-- 存活检查：`/health/live`
-- 就绪检查：`/health/ready`
-- OpenTelemetry tracing、metrics、logging 与可选 OTLP 导出
-- 可选的仅迁移命令：`GitCandy --migrate`
-- 部署、配置、备份、恢复与回滚：[docs/deployment.md](docs/deployment.md)
-- 数据库 provider 说明：[docs/database-providers.md](docs/database-providers.md)
-- 复用 sonnet.vip 现有 Caddy/SonnetDB 部署 `gitcandy.com`：[deploy/sonnet-vip/README.md](deploy/sonnet-vip/README.md)
-- `gitcandy.com` 真实生产验收记录：[docs/migration/m12-6-sonnetdb-production-acceptance.md](docs/migration/m12-6-sonnetdb-production-acceptance.md)
-- 活动产品路线图：[ROADMAP.md](ROADMAP.md)
-- 已完成里程碑与文档索引：[docs/roadmap/completed-milestones.md](docs/roadmap/completed-milestones.md)
-- 变更记录：[CHANGES.md](CHANGES.md)
+## 运维与升级
 
-## 开发
+- `/health/live` 检查进程存活状态，`/health/ready` 检查数据库、存储、Git 后端与 SSH 监听。可通过 OpenTelemetry 和 OTLP 导出遥测数据。
+- 升级前请对数据库、仓库、LFS 文件、SSH 主机密钥和 Data Protection 密钥做一致性备份。应用启动时会执行待应用的迁移，也可以用 `GitCandy --migrate` 单独迁移。
+- 从历史版本升级前，先阅读[升级与回滚指南](docs/deployment.md)、[数据库说明](docs/database-providers.md)和[更新记录](CHANGES.md)。
+
+## 开发说明
+
+准备 .NET 10 SDK、Git 和 Node.js 20 或更高版本。克隆时带上子模块，确保 SonnetDB 使用项目锁定的版本。
 
 ```bash
+git clone --recurse-submodules https://github.com/IoTSharp/GitCandy.git
+cd GitCandy
 dotnet tool restore
 dotnet restore GitCandy.slnx
 dotnet build GitCandy.slnx
 dotnet test GitCandy.slnx
 ```
 
-`GitCandy.slnx` 是当前唯一活动 solution。已退役的 MVC5 源码可通过 Git 历史查阅，行为基线继续保留在 `docs/migration`。
+已有源码目录可执行 `git submodule update --init --recursive`。从源码构建本地容器时，在仓库根目录运行 `docker compose up --build -d`。
 
-Web 项目构建会使用固定的 JekyllNet local tool 从 `docs/help` 生成帮助站点，并只复制到 build/publish 产物。发布环境不需要 Node.js、JekyllNet 或 CDN；生成的 HTML 不应提交到仓库。验收与回滚说明见 [M15.5 帮助中心记录](docs/migration/m15-5-help-center.md)。
+前端资源由 [ClientApp](src/GitCandy/ClientApp) 构建。JekyllNet 分别生成[帮助中心](docs/help)和[官网](docs/website)。发布后的服务直接提供本地资源，无需 Node.js 或 CDN。
 
-## 鸣谢
+[提交问题](https://github.com/IoTSharp/GitCandy/issues) · [已完成的里程碑](docs/roadmap/completed-milestones.md) · [线上部署记录](docs/gitcandy-com.md)
 
-感谢 [sonnet.vip](https://sonnet.vip/) 为 GitCandy 部署提供服务器资源。
-
-## 协议
-
-MIT，参见 [LICENSE.md](LICENSE.md)。
+GitCandy 采用 [MIT 许可证](LICENSE.md)。感谢 [sonnet.vip](https://sonnet.vip/) 为线上实例提供服务器资源。
