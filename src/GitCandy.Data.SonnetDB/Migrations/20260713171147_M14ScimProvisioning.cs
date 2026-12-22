@@ -13,7 +13,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "EnterpriseGroups",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     ConnectionId = table.Column<long>(type: "INT", nullable: false),
                     ExternalId = table.Column<string>(type: "STRING", maxLength: 256, nullable: false),
                     DisplayName = table.Column<string>(type: "STRING", maxLength: 256, nullable: false),

@@ -13,7 +13,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "RemoteAccountConnections",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     OwnerKind = table.Column<string>(type: "STRING", maxLength: 16, nullable: false),
                     OwnerUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
                     OwnerTeamId = table.Column<long>(type: "INT", nullable: true),
@@ -55,7 +56,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "RepositoryMirrors",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     ConnectionId = table.Column<long>(type: "INT", nullable: false),
                     RemoteRepositoryId = table.Column<string>(type: "STRING", maxLength: 256, nullable: false),

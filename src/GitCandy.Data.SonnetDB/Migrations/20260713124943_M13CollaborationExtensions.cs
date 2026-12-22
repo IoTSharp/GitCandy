@@ -74,7 +74,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Releases",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     TagName = table.Column<string>(type: "STRING", maxLength: 255, nullable: false),
                     NormalizedTagName = table.Column<string>(type: "STRING", maxLength: 255, nullable: false),

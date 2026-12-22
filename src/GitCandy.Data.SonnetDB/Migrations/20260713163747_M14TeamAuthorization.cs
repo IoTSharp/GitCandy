@@ -13,7 +13,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "TeamAuditEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     TeamId = table.Column<long>(type: "INT", nullable: true),
                     TeamName = table.Column<string>(type: "STRING", maxLength: 20, nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),

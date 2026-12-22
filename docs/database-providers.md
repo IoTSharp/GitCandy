@@ -1,6 +1,6 @@
 # GitCandy EF Core Database Providers
 
-GitCandy defaults to SQLite. The Web host can also select SonnetDB explicitly for the M12.6 production profile; the composition root registers only the configured provider. SQL Server remains a migration validation provider, while PostgreSQL stays an optional extension without production migration validation.
+GitCandy defaults to SQLite, including the [hosted instance](gitcandy-com.md). SonnetDB is opt-in. The application registers only the configured provider. SQL Server is used for migration validation. PostgreSQL is an optional extension without production migration validation.
 
 The design still mirrors IoTSharp's provider-neutral direction: keep the base `DbContext` provider-neutral, while the active host registration and business implementation stay on SQLite for the current vertical slices.
 
@@ -11,7 +11,11 @@ Current implementation status:
 | SQLite | Active implementation provider | Default local provider and current smoke-test target |
 | SQL Server | Migration validation provider | Independent provider/migrations assembly; idempotent Identity/domain SQL is covered without requiring a live server |
 | PostgreSQL | Optional implemented extension | Existing optional provider work stays visible but is not expanded during the first vertical slices |
-| SonnetDB | Production-profile provider | Independent migration assembly, Identity/repository smoke coverage, and the `gitcandy.com` deployment profile |
+| SonnetDB | Opt-in provider | Independent migrations and an Identity/repository smoke test. The earlier M12.6 deployment is historical. |
+
+### SonnetDB installations predating v0.3.0
+
+The bundled SonnetDB provider expects the database to generate integer identity keys. The v0.3.0 create-table migrations mark generated keys with `SonnetDB:AutoIncrement`. Existing tables retain their original definitions because EF records applied migrations by ID. Before upgrading an older SonnetDB instance, back up its database, repositories and keys together. Check generated IDs on a restored copy, including a repository insert. If the old schema lacks auto-increment columns, keep the previous application and provider together until you have validated a separate data migration. Do not clear the migration history or recreate production tables in place.
 
 ## Configuration
 

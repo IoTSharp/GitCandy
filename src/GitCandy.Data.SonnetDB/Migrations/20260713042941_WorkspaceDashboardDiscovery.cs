@@ -49,7 +49,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Notifications",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     EventId = table.Column<string>(type: "STRING", maxLength: 128, nullable: false),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
@@ -161,7 +162,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "RepositoryRecommendationSnapshots",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     SnapshotId = table.Column<string>(type: "STRING", maxLength: 32, nullable: false),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     AlgorithmVersion = table.Column<string>(type: "STRING", maxLength: 32, nullable: false),
@@ -214,7 +216,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Todos",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     RepositoryId = table.Column<long>(type: "INT", nullable: true),
                     TeamId = table.Column<long>(type: "INT", nullable: true),

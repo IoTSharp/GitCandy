@@ -31,7 +31,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "CommitChecks",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Sha = table.Column<string>(type: "STRING", maxLength: 64, nullable: false),
                     Kind = table.Column<string>(type: "STRING", maxLength: 16, nullable: false),
@@ -84,7 +85,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "WebhookSubscriptions",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),
                     NormalizedName = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),

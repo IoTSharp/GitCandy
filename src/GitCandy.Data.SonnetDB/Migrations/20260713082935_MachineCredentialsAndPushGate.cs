@@ -13,7 +13,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "BranchProtectionRules",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Pattern = table.Column<string>(type: "STRING", maxLength: 255, nullable: false),
                     PushAccess = table.Column<int>(type: "INT", nullable: false),
@@ -39,7 +40,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "CredentialAuditEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     CredentialKind = table.Column<string>(type: "STRING", maxLength: 32, nullable: false),
                     CredentialId = table.Column<long>(type: "INT", nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
@@ -58,7 +60,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "DeployKeys",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),
                     KeyType = table.Column<string>(type: "STRING", maxLength: 20, nullable: false),
@@ -86,7 +89,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "GovernanceAuditEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
                     DeployKeyId = table.Column<long>(type: "INT", nullable: true),
@@ -105,7 +109,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PersonalAccessTokens",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),
                     TokenHash = table.Column<string>(type: "STRING", fixedLength: true, maxLength: 64, nullable: false),

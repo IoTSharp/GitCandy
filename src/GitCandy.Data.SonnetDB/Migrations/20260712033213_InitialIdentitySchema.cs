@@ -56,7 +56,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "RenameEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     EventType = table.Column<int>(type: "INT", nullable: false),
                     SubjectType = table.Column<int>(type: "INT", nullable: false),
                     SubjectId = table.Column<long>(type: "INT", nullable: false),
@@ -76,7 +77,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Teams",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     DisplayName = table.Column<string>(type: "STRING", maxLength: 128, nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 20, nullable: false),
                     NormalizedName = table.Column<string>(type: "STRING", maxLength: 20, nullable: false),
@@ -92,7 +94,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "AspNetRoleClaims",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INT", nullable: false),
+                    Id = table.Column<int>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RoleId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     ClaimType = table.Column<string>(type: "STRING", nullable: true),
                     ClaimValue = table.Column<string>(type: "STRING", nullable: true)
@@ -112,7 +115,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "AspNetUserClaims",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INT", nullable: false),
+                    Id = table.Column<int>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     ClaimType = table.Column<string>(type: "STRING", nullable: true),
                     ClaimValue = table.Column<string>(type: "STRING", nullable: true)
@@ -196,7 +200,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "SshKeys",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     KeyType = table.Column<string>(type: "STRING", maxLength: 20, nullable: false),
                     Fingerprint = table.Column<string>(type: "STRING", fixedLength: true, maxLength: 47, nullable: false),
@@ -219,7 +224,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Namespaces",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     OwnerType = table.Column<int>(type: "INT", nullable: false),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
                     TeamId = table.Column<long>(type: "INT", nullable: true),
@@ -274,7 +280,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "NamespaceAliases",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     NamespaceId = table.Column<long>(type: "INT", nullable: false),
                     Slug = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
                     NormalizedSlug = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
@@ -297,7 +304,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Repositories",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     NamespaceId = table.Column<long>(type: "INT", nullable: false),
                     StorageName = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
@@ -366,7 +374,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueLabels",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Name = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
                     NormalizedName = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
@@ -389,7 +398,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueMilestones",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Title = table.Column<string>(type: "STRING", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "STRING", maxLength: 2000, nullable: false),
@@ -412,7 +422,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "LegacyRepositoryRoutes",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     Project = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
                     NormalizedProject = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
@@ -433,7 +444,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PullRequests",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     SourceRepositoryId = table.Column<long>(type: "INT", nullable: true),
                     SourceNamespaceSnapshot = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
@@ -500,7 +512,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "RepositoryAliases",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     NamespaceId = table.Column<long>(type: "INT", nullable: false),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Slug = table.Column<string>(type: "STRING", maxLength: 50, nullable: false),
@@ -602,7 +615,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "Issues",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     Number = table.Column<long>(type: "INT", nullable: false),
                     Title = table.Column<string>(type: "STRING", maxLength: 256, nullable: false),
@@ -684,7 +698,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PullRequestReviews",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     PullRequestId = table.Column<long>(type: "INT", nullable: false),
                     ReviewerUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     State = table.Column<string>(type: "STRING", maxLength: 24, nullable: false),
@@ -724,7 +739,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PullRequestReviewThreads",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     PullRequestId = table.Column<long>(type: "INT", nullable: false),
                     AuthorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     OriginalBaseSha = table.Column<string>(type: "STRING", maxLength: 64, nullable: false),
@@ -773,7 +789,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PullRequestTimelineEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     PullRequestId = table.Column<long>(type: "INT", nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
                     Type = table.Column<string>(type: "STRING", maxLength: 24, nullable: false),
@@ -834,7 +851,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueComments",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     IssueId = table.Column<long>(type: "INT", nullable: false),
                     AuthorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     BodyMarkdown = table.Column<string>(type: "STRING", maxLength: 65536, nullable: false),
@@ -890,7 +908,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueNotifications",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     UserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     IssueId = table.Column<long>(type: "INT", nullable: false),
@@ -925,7 +944,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueReferences",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     SourceIssueId = table.Column<long>(type: "INT", nullable: false),
                     TargetRepositoryId = table.Column<long>(type: "INT", nullable: true),
                     TargetIssueId = table.Column<long>(type: "INT", nullable: true),
@@ -958,7 +978,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueRelations",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     RepositoryId = table.Column<long>(type: "INT", nullable: false),
                     SourceIssueId = table.Column<long>(type: "INT", nullable: false),
                     TargetIssueId = table.Column<long>(type: "INT", nullable: false),
@@ -1017,7 +1038,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "PullRequestReviewComments",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     ThreadId = table.Column<long>(type: "INT", nullable: false),
                     AuthorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
                     BodyMarkdown = table.Column<string>(type: "STRING", maxLength: 65536, nullable: false),
@@ -1046,7 +1068,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueEdits",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     IssueId = table.Column<long>(type: "INT", nullable: false),
                     CommentId = table.Column<long>(type: "INT", nullable: true),
                     EditorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: false),
@@ -1074,7 +1097,8 @@ namespace GitCandy.Data.SonnetDB.Migrations
                 name: "IssueTimelineEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INT", nullable: false),
+                    Id = table.Column<long>(type: "INT", nullable: false)
+                        .Annotation("SonnetDB:AutoIncrement", true),
                     IssueId = table.Column<long>(type: "INT", nullable: false),
                     ActorUserId = table.Column<string>(type: "STRING", maxLength: 450, nullable: true),
                     Type = table.Column<string>(type: "STRING", maxLength: 24, nullable: false),
