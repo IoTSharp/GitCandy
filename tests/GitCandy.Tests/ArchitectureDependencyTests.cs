@@ -48,7 +48,7 @@ public sealed class ArchitectureDependencyTests
                 .Where(element => element.Name.LocalName == "ProjectReference")
                 .Select(element => (string?)element.Attribute("Include"))
                 .Where(static include => !string.IsNullOrWhiteSpace(include))
-                .Select(static include => Path.GetFileNameWithoutExtension(include))
+                .Select(static include => Path.GetFileNameWithoutExtension(include!.Replace('\\', '/')))
                 .Order(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
             var expectedReferences = allowedReferences

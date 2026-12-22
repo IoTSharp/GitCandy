@@ -98,21 +98,36 @@ jobs:
           node-version: 22
       - run: dotnet tool restore
       - run: dotnet build src/GitCandy/GitCandy.csproj --configuration Release
-      - name: Start GitCandy
+      - name: Install browser testing dependency
+        run: npm install --no-save playwright-core@1.55.0
+      - name: Run browser smoke
+        timeout-minutes: 5
         run: |
-          mkdir -p /tmp/gitcandy/repositories /tmp/gitcandy/cache /tmp/gitcandy/keys
+          root="$(mktemp -d)"
+          mkdir -p "$root/repositories" "$root/cache" "$root/keys"
+          pushd src/GitCandy/bin/Release/net10.0
           ASPNETCORE_URLS=http://127.0.0.1:5080 \
           GitCandy__Application__EnableSsh=false \
-          GitCandy__Application__RepositoryPath=/tmp/gitcandy/repositories \
-          GitCandy__Application__CachePath=/tmp/gitcandy/cache \
-          GitCandy__Application__DataProtectionKeysPath=/tmp/gitcandy/keys \
-          ConnectionStrings__GitCandy='Data Source=/tmp/gitcandy/GitCandy.db' \
-          dotnet run --project src/GitCandy --configuration Release --no-build --no-launch-profile > /tmp/gitcandy.log 2>&1 &
-          for attempt in {1..60}; do curl --fail --silent http://127.0.0.1:5080/health/live && break; sleep 1; done
-      - name: Run browser smoke
-        run: |
-          npm install --no-save playwright-core@1.55.0
-          CHROME_PATH=/usr/bin/google-chrome node tools/browser/smoke.mjs
+          GitCandy__Application__UserConfigurationPath="$root/config.xml" \
+          GitCandy__Application__SshHostKeyPath="$root/ssh.xml" \
+          GitCandy__Application__RepositoryPath="$root/repositories" \
+          GitCandy__Application__CachePath="$root/cache" \
+          GitCandy__Application__DataProtectionKeysPath="$root/keys" \
+          ConnectionStrings__GitCandy="Data Source=$root/GitCandy.db" \
+          dotnet GitCandy.dll >"$root/app.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          popd
+          for attempt in {1..60}; do
+            kill -0 "$pid" 2>/dev/null || break
+            if curl --fail --silent --max-time 2 http://127.0.0.1:5080/health/live; then
+              CHROME_PATH=/usr/bin/google-chrome node tools/browser/smoke.mjs
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -n 50 "$root/app.log"
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: browser-visuals
