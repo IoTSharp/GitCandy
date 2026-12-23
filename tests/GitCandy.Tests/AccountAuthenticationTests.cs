@@ -282,7 +282,7 @@ public sealed class AccountAuthenticationTests
         Assert.AreEqual(HttpStatusCode.Redirect, passwordResponse.StatusCode);
         StringAssert.Contains(
             passwordResponse.Headers.Location?.OriginalString ?? string.Empty,
-            "/Account/LoginWithTwoFactor");
+            "/account/loginwithtwofactor");
 
         var twoFactorToken = await fixture.GetAntiforgeryTokenAsync("/Account/LoginWithTwoFactor?rememberMe=false");
         authenticatorCode = await fixture.GenerateAuthenticatorCodeAsync("mfa-user");

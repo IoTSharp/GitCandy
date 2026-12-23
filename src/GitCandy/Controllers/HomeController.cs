@@ -8,20 +8,19 @@ namespace GitCandy.Controllers;
 
 public sealed class HomeController : CandyControllerBase
 {
-    [HttpGet]
+    [HttpGet("/")]
+    [HttpGet("/about")]
     [AllowAnonymous]
     public IActionResult Index()
     {
-        return User.Identity?.IsAuthenticated == true
-            ? RedirectToStartPage()
-            : View("About");
-    }
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToStartPage();
+        }
 
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult About()
-    {
-        return View();
+        return HttpContext.Request.Path == "/"
+            ? Redirect("/about")
+            : View("About");
     }
 
     [HttpGet]

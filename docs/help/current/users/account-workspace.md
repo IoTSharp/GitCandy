@@ -16,7 +16,7 @@ canonical: docs/help/current/users/account-workspace.md
 
 # 账号与私人工作台
 
-登录后的 `/me` 是仅当前用户可见的工作入口；`/{username}` 才是公开个人页。两者有意分离，避免把私人 Todo、通知或团队上下文暴露给访客。
+登录后的 `/home` 是仅当前用户可见的工作入口；`/{username}` 才是公开个人页。两者有意分离，避免把私人 Todo、通知或团队上下文暴露给访客。
 
 ## 创建和保护账号
 
@@ -26,7 +26,7 @@ canonical: docs/help/current/users/account-workspace.md
 
 ## 工作台、Todo 与通知
 
-`/me` 汇总需要关注的仓库、近期活动、Todo、通知、团队和公开推荐。模块失败时其他模块仍可用，页面会显示相应降级状态。
+`/home` 汇总需要关注的仓库、近期活动、Todo、通知、团队和公开推荐。模块失败时其他模块仍可用，页面会显示相应降级状态。
 
 - Todo 表示仍需你处理的工作，可完成、恢复或 snooze。
 - 通知表示已经发生并投递的事件，可标记已读；读取通知不会自动完成 Todo。
@@ -42,7 +42,7 @@ canonical: docs/help/current/users/account-workspace.md
 
 ## 远程账号
 
-工作台设置中的 **Remote accounts** 打开 `/me/remotes`。你可以连接 GitHub、GitLab 或 Gitee，测试 credential，并查看当前账号有权访问的远程仓库。Token 只在提交时使用，之后不会显示；到期时间会显示在连接状态中，需要替换时使用连接上的轮换操作，再撤销远端旧 token。
+工作台设置中的 **Remote accounts** 打开 `/home/remotes`。你可以连接 GitHub、GitLab 或 Gitee，测试 credential，并查看当前账号有权访问的远程仓库。Token 只在提交时使用，之后不会显示；到期时间会显示在连接状态中，需要替换时使用连接上的轮换操作，再撤销远端旧 token。
 
 使用最小 scope：GitHub 私有仓库通常需要 `repo`，GitLab 发现需要 `read_api` 且 Push mirror 还需要仓库写 scope，Gitee 需要 `user_info, projects` 以及与 mirror 方向匹配的写权限。GitHub App 连接绑定管理员在上游取得的短期 installation token，并且必须填写到期时间；GitLab/Gitee OAuth 连接绑定已有 access token。GitCandy 当前不发起交互式 OAuth consent，也不使用 GitHub App private key 自动换票。
 

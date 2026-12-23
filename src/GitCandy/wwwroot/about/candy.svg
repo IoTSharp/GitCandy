@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="560" viewBox="0 0 660 560" role="img" aria-labelledby="title desc">
+  <title id="title">GitCandy</title>
+  <desc id="desc">Git branches converge on a two-bay server beneath a wrapped mint candy.</desc>
+  <defs>
+    <linearGradient id="mint" x2=".34" y2="1">
+      <stop stop-color="#a2f7cb"/>
+      <stop offset="1" stop-color="#5bd8a2"/>
+    </linearGradient>
+    <pattern id="dots" width="21" height="21" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.55" fill="#087755" opacity=".2"/>
+    </pattern>
+    <g id="spark" fill="#ff775e" stroke="#132e26" stroke-width="3" stroke-linejoin="round">
+      <path d="M0-21Q3-3 18 0Q3 3 0 21Q-3 3-18 0Q-3-3 0-21Z"/>
+    </g>
+    <g id="bay" stroke="#132e26" stroke-linejoin="round" stroke-width="4">
+      <path d="M174 16Q174 7 184 0L252-44Q260-49 270-49H519Q535-49 535-33V9Q535 19 526 25L456 71Q450 75 440 75H192Q174 75 174 57Z" fill="#087755"/>
+      <path d="M179 5L252-44Q260-49 270-49H519Q528-49 532-43L457 7Z" fill="#c8f6d9"/>
+      <rect x="174" width="287" height="75" rx="17" fill="#fcfcf5"/>
+      <path d="M474 20L520-10M474 31L520 1M474 42L520 12" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <rect x="196" y="24" width="117" height="27" rx="13.5" fill="#132e26"/>
+      <path d="M211 37.5H251" fill="none" stroke="#6fe4ae" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="375" cy="37.5" r="7" fill="#6fe4ae" stroke-width="3"/>
+      <circle cx="400" cy="37.5" r="7" fill="#6fe4ae" stroke-width="3"/>
+      <circle cx="425" cy="37.5" r="7" fill="#ff775e" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <ellipse cx="340" cy="282" rx="247" ry="235" fill="#e6f7e8"/>
+  <path d="M79 202Q159 63 328 66Q539 70 595 265L535 419L89 425Z" fill="url(#dots)"/>
+  <ellipse cx="354" cy="488" rx="230" ry="26" fill="#cce8d4"/>
+
+  <g stroke="#132e26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none">
+      <path d="M52 253V353Q52 387 86 387H183"/>
+      <path d="M112 289V419Q112 452 145 452H185" stroke="#087755"/>
+      <path d="M52 312Q52 344 84 344Q112 344 112 372"/>
+      <path d="M517 352H568Q603 352 603 317V191"/>
+      <path d="M603 242Q603 271 574 271Q549 271 549 246V226" stroke="#087755"/>
+      <path d="M523 416H573Q603 416 603 446V461" stroke="#087755"/>
+    </g>
+    <g fill="#fcfcf5">
+      <circle cx="52" cy="253" r="12"/>
+      <circle cx="112" cy="289" r="12"/>
+      <circle cx="603" cy="257" r="11"/>
+      <circle cx="603" cy="461" r="12"/>
+    </g>
+    <g fill="#6fe4ae">
+      <circle cx="52" cy="311" r="11"/>
+      <circle cx="603" cy="191" r="12"/>
+    </g>
+    <g fill="#ff775e">
+      <circle cx="112" cy="387" r="13"/>
+      <circle cx="549" cy="226" r="12"/>
+    </g>
+  </g>
+
+  <g fill="#132e26">
+    <rect x="198" y="472" width="45" height="21" rx="7"/>
+    <rect x="390" y="472" width="45" height="21" rx="7"/>
+    <rect x="479" y="428" width="35" height="22" rx="6"/>
+  </g>
+  <use href="#bay" y="405"/>
+  <path d="M184 391H450L526 341V362L450 417H184Z" fill="#132e26"/>
+  <use href="#bay" y="318"/>
+  <ellipse cx="355" cy="294" rx="94" ry="11" fill="#087755" opacity=".27"/>
+
+  <g transform="translate(348 162) rotate(-9)" stroke="#132e26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-54-31L-141-73Q-151-77-150-67L-140-12L-157 49Q-159 59-148 57L-60 33Z" fill="#ff775e"/>
+    <path d="M55-29L147-54Q157-56 155-46L140 10L151 66Q153 77 143 72L58 31Z" fill="#ff775e"/>
+    <path d="M-142-12L-63-2L-150 52L-121 3ZM141 10L68 0L145 69L122 17Z" fill="#df5947" stroke="none"/>
+    <path d="M-138-12L-91-5M-107 20L-79 9M142 10L87 2M114-19L82-12" fill="none" stroke-width="4"/>
+    <path d="M-136-56L-110-43M124 49L134 54" fill="none" stroke="#ffc2a0" stroke-width="6"/>
+    <rect x="-81" y="-75" width="169" height="170" rx="50" fill="#087755"/>
+    <rect x="-87" y="-88" width="169" height="170" rx="49" fill="url(#mint)"/>
+    <path d="M-72-39Q-72-72-38-73H-9" stroke="white" stroke-width="7" fill="none" opacity=".85"/>
+    <path d="M-35-33V2Q-35 35-2 35H38M-2 35V-9Q-2-25 13-25H31" fill="none" stroke-width="12"/>
+    <circle cx="-35" cy="-33" r="14" fill="#fcfcf5"/>
+    <circle cx="31" cy="-25" r="14" fill="#ff775e"/>
+    <circle cx="38" cy="35" r="14" fill="#fcfcf5"/>
+  </g>
+  <use href="#spark" x="171" y="84"/>
+  <use href="#spark" x="542" y="135"/>
+  <use href="#spark" transform="translate(239 254) scale(.64)"/>
+  <g stroke="#087755" stroke-linecap="round" stroke-width="5" fill="none">
+    <path d="M104 167H128M116 155V179M457 38H473M465 30V46"/>
+    <path d="M235 88L221 69M252 79L248 58M504 226L525 242M514 212L536 217"/>
+  </g>
+</svg>

@@ -11,7 +11,7 @@
 <p align="center">
   <strong><a href="https://gitcandy.com/">gitcandy.com</a></strong> ·
   <a href="https://gitcandy.com/explore">浏览仓库</a> ·
-  <a href="https://gitcandy.com/Account/Login">登录</a> ·
+  <a href="https://gitcandy.com/account/login">登录</a> ·
   <a href="https://gitcandy.com/help/">帮助中心</a> ·
   <a href="https://github.com/IoTSharp/GitCandy/releases/latest">下载</a>
 </p>
@@ -26,7 +26,7 @@ GitCandy 是基于 ASP.NET Core 10 和 EF Core 的自托管 Git 服务。一个�
 
 ## 在线使用
 
-访问 [gitcandy.com](https://gitcandy.com/) 即可浏览[公开仓库](https://gitcandy.com/explore)和[帮助中心](https://gitcandy.com/help/)。已有账号的用户点击右上角「登录」即可进入[个人工作台](https://gitcandy.com/me)。线上实例暂未开放自助注册。需要自行管理成员和仓库的团队可以部署自己的实例。
+访问 [gitcandy.com](https://gitcandy.com/) 即可浏览[公开仓库](https://gitcandy.com/explore)和[帮助中心](https://gitcandy.com/help/)。未登录用户会看到[关于页面](https://gitcandy.com/about)，登录后进入[个人工作台](https://gitcandy.com/home)，新用户可以直接[创建账号](https://gitcandy.com/account/create)。需要自行管理成员和仓库的团队可以部署自己的实例。
 
 ## 从提交到发布
 
@@ -34,7 +34,7 @@ GitCandy 是基于 ASP.NET Core 10 和 EF Core 的自托管 Git 服务。一个�
 | --- | --- |
 | 托管代码 | 在个人或团队名下创建公开、私有仓库，通过 HTTPS 或内置 SSH 推送，用 Git LFS 管理大文件。 |
 | 评审改动 | 关联 Issue 和 Pull Request，逐行讨论代码，设置审批人数和分支保护规则。向默认分支推送时可自动关闭关联的 Issue。 |
-| 安排工作 | 在 `/me` 处理待办、查看通知、跟进仓库动态。读过通知后，待办仍会保留，直到你主动完成它。 |
+| 安排工作 | 在 `/home` 处理待办、查看通知、跟进仓库动态。读过通知后，待办仍会保留，直到你主动完成它。 |
 | 发布版本 | 从标签创建 Release，附上下载文件，通过签名 Webhook 通知外部构建服务。 |
 | 单向镜像 | 连接 GitHub、GitLab 或 Gitee，选择拉取或推送方向，在仓库设置中检查失败原因并重试。镜像同步分支和标签，不包含 LFS 对象、Issue 或合并请求。 |
 
@@ -92,7 +92,7 @@ dotnet test GitCandy.slnx
 
 已有源码目录可执行 `git submodule update --init --recursive`。从源码构建本地容器时，在仓库根目录运行 `docker compose up --build -d`。
 
-前端资源由 [ClientApp](src/GitCandy/ClientApp) 构建。JekyllNet 分别生成[帮助中心](docs/help)和[官网](docs/website)。发布后的服务直接提供本地资源，无需 Node.js 或 CDN。
+前端资源由 [ClientApp](src/GitCandy/ClientApp) 构建。JekyllNet 生成[帮助中心](docs/help)，关于页面由 ASP.NET Core Razor 和应用静态资源提供。发布后的服务直接提供本地资源，无需 CDN。
 
 [提交问题](https://github.com/IoTSharp/GitCandy/issues) · [已完成的里程碑](docs/roadmap/completed-milestones.md) · [线上部署记录](docs/gitcandy-com.md)
 

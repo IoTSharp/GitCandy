@@ -38,7 +38,7 @@
             }
             </tbody>
         </table></div>
-        <details><summary>Rotate a credential</summary><form asp-action="Rotate" asp-route-connectionId="@Model.Connections[0].Id" method="post" class="remote-connection-form" autocomplete="off" data-remote-rotation-form data-action-template="/me/remotes/{connectionId}/rotate">
+        <details><summary>Rotate a credential</summary><form asp-action="Rotate" asp-route-connectionId="@Model.Connections[0].Id" method="post" class="remote-connection-form" autocomplete="off" data-remote-rotation-form data-action-template="/home/remotes/{connectionId}/rotate">
             <div class="form-group"><label for="rotation-connection">Account</label><div><select id="rotation-connection" data-remote-rotation-action>@foreach (var connection in Model.Connections) { <option value="@connection.Id">@connection.Provider / @connection.Login</option> }</select></div></div>
             <div class="form-group"><label asp-for="Rotation.AuthenticationKind"></label><div><select asp-for="Rotation.AuthenticationKind"><option value="PersonalAccessToken">Personal access token</option><option value="OAuth">OAuth access token</option><option value="App">GitHub App installation token</option></select></div></div>
             <div class="form-group"><label asp-for="Rotation.Secret"></label><div><input asp-for="Rotation.Secret" type="password" value="" autocomplete="new-password" required /></div></div>

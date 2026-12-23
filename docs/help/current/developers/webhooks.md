@@ -49,7 +49,7 @@ Replay 创建新的 delivery 并记录原 delivery ID；它不会重用已完成
 
 ## Remote provider 回调
 
-远程 mirror 的入站 provider 回调与上述仓库出站 Webhook 是两套独立协议。连接 owner 先在 `/me/remotes` 为连接设置 `env:` 或 `config:` webhook secret reference，再把以下 HTTPS 地址登记到对应 provider：
+远程 mirror 的入站 provider 回调与上述仓库出站 Webhook 是两套独立协议。连接 owner 先在 `/home/remotes` 为连接设置 `env:` 或 `config:` webhook secret reference，再把以下 HTTPS 地址登记到对应 provider：
 
 ```text
 https://git.example.com/remote-events/{connectionId}/{provider}

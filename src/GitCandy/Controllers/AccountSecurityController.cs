@@ -14,7 +14,7 @@ using Microsoft.Extensions.Options;
 
 namespace GitCandy.Controllers;
 
-[Route("Account")]
+[Route("account")]
 [AutoValidateAntiforgeryToken]
 public sealed class AccountSecurityController(
     UserManager<GitCandyUser> userManager,

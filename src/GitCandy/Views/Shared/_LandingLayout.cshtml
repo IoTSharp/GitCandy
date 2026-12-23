@@ -23,7 +23,7 @@
 <body class="landing-body">
     <a class="skip-link" href="#main-content">@Text["Landing_SkipToContent"]</a>
     <header class="landing-header" data-landing-header>
-        <a class="landing-brand" asp-controller="Home" asp-action="Index" aria-label="GitCandy home">
+        <a class="landing-brand" href="/about" aria-label="GitCandy home">
             <img src="~/brand/gitcandy-mark.svg" alt="" width="32" height="32" />
             <span>GitCandy</span>
         </a>
@@ -56,7 +56,7 @@
             <a class="landing-help-link" href="@(Context.Request.PathBase)/help">@Text["Landing_NavHelp"]</a>
             @if (isAuthenticated)
             {
-                <a class="btn btn-primary" asp-controller="Repository" asp-action="Index">
+                <a class="btn btn-primary" href="/home">
                     @Text["Landing_OpenWorkspace"]
                 </a>
             }
@@ -81,7 +81,7 @@
 
     <footer class="landing-footer" title="@Context.GetGitCandyRequestProfiler()?.Elapsed">
         <div class="landing-footer-main">
-            <a class="landing-brand" asp-controller="Home" asp-action="Index">
+            <a class="landing-brand" href="/about">
                 <img src="~/brand/gitcandy-mark.svg" alt="" width="30" height="30" />
                 <span>GitCandy</span>
             </a>

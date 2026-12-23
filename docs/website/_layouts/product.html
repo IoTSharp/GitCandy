@@ -28,7 +28,8 @@
         <div><a lang="zh-CN" href="./index.html">简体中文</a><a lang="en" href="./en.html">English</a><a lang="fr" href="./fr.html">Français</a></div>
       </details>
       <!--account-->
-      <a class="button small" href="/Account/Login">{{ page.login }} <span aria-hidden="true">↗</span></a>
+      <a class="button small" href="/account/create">{{ page.register }} <span aria-hidden="true">↗</span></a>
+      <a class="button small" href="/account/login">{{ page.login }} <span aria-hidden="true">↗</span></a>
       <!--/account-->
     </div>
   </header>
@@ -100,7 +101,8 @@ docker compose ps</code></pre>
       <p>{{ page.instance_text }}</p>
       <div class="actions">
         <a class="button" href="/explore">{{ page.explore }} <span aria-hidden="true">↗</span></a>
-        <a class="button plain" href="/Account/Login">{{ page.sign_in }}</a>
+        <a class="button" href="/account/create">{{ page.register }}</a>
+        <a class="button plain" href="/account/login">{{ page.sign_in }}</a>
       </div>
       <a class="guide" href="./help/current/users/account-workspace/">{{ page.account }} ↗</a>
     </section>

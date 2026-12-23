@@ -23,8 +23,13 @@ public sealed class CompatibilityRouteTests
         };
 
         using var homeResponse = await httpClient.GetAsync("/");
-        Assert.AreEqual(HttpStatusCode.OK, homeResponse.StatusCode);
-        StringAssert.Contains(await homeResponse.Content.ReadAsStringAsync(), "class=\"landing-body\"");
+        Assert.AreEqual(HttpStatusCode.Redirect, homeResponse.StatusCode);
+        Assert.AreEqual("/about", homeResponse.Headers.Location?.OriginalString);
+        using var aboutResponse = await httpClient.GetAsync("/about");
+        Assert.AreEqual(HttpStatusCode.OK, aboutResponse.StatusCode);
+        StringAssert.Contains(await aboutResponse.Content.ReadAsStringAsync(), "class=\"landing-body\"");
+        using var legacyAboutResponse = await httpClient.GetAsync("/Home/About");
+        Assert.AreEqual(HttpStatusCode.NotFound, legacyAboutResponse.StatusCode);
     }
 
     private static async Task<WebApplication> StartRouteTestAppAsync()

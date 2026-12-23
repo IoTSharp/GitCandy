@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace GitCandy.Controllers;
 
-[Route("EnterpriseLogin")]
+[Route("enterpriselogin")]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class EnterpriseLoginController(
     IEnterpriseConnectionService connectionService,

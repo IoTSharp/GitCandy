@@ -8,7 +8,7 @@
 
 | 入口 | 当前能力 |
 | --- | --- |
-| [在线实例](https://gitcandy.com/) | 匿名访问展示官网，登录后进入 [个人工作台](https://gitcandy.com/me)。[公开仓库](https://gitcandy.com/explore)和帮助页允许匿名访问。Git SSH 使用端口 22，暂未开放自助注册。 |
+| [在线实例](https://gitcandy.com/) | 匿名访问 `/about` 关于页面，登录后进入 `/home` 个人工作台。[公开仓库](https://gitcandy.com/explore)和帮助页允许匿名访问。Git SSH 使用端口 22，注册入口为 `/account/create`。 |
 | [自托管](docs/deployment.md) | 单进程提供 Web、Git Smart HTTP、内置 SSH、Git LFS 和后台任务。默认使用 SQLite，Compose 的 Git SSH 默认映射到 2222。 |
 | [协作](docs/product/collaboration-roadmap.md) | Issue、Pull Request、分支保护、评审、检查、版本发布、通知和团队治理。 |
 | [远程仓库](docs/migration/m15-166-169-remote-mirror-operations.md) | M15 已完成 GitHub、GitLab、Gitee 账号连接与单向拉取或推送。仓库所有者可查看任务、暂停、重试和取消。同步范围为 Git 分支、标签和可达提交。 |

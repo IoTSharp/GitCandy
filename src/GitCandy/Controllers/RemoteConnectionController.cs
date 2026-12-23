@@ -8,7 +8,7 @@ namespace GitCandy.Controllers;
 
 [Authorize]
 [AutoValidateAntiforgeryToken]
-[Route("me/remotes")]
+[Route("home/remotes")]
 public sealed class RemoteConnectionController(
     IRemoteConnectionService connectionService,
     ICurrentUser currentUser) : Controller

@@ -36,7 +36,7 @@
                 data-tooltip="Menu">
             <i data-lucide="menu"></i>
         </button>
-        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="GitCandy home">
+        <a class="brand" href="/about" aria-label="GitCandy home">
             <img class="brand-logo" src="~/brand/gitcandy-mark.svg" alt="" width="28" height="28" />
             <span>GitCandy</span>
             <span class="brand-stage">Alpha</span>
@@ -138,7 +138,7 @@
                         </a>
                     </li>
                     <li>
-                        <a class="nav-link @(currentController == "Home" ? "is-active" : null)" asp-controller="Home" asp-action="About">
+                        <a class="nav-link" href="/about">
                             <i data-lucide="lightbulb"></i> @Text["Shared_About"]
                         </a>
                     </li>

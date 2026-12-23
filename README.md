@@ -11,7 +11,7 @@
 <p align="center">
   <strong><a href="https://gitcandy.com/">gitcandy.com</a></strong> ·
   <a href="https://gitcandy.com/explore">Explore</a> ·
-  <a href="https://gitcandy.com/Account/Login">Sign in</a> ·
+  <a href="https://gitcandy.com/account/login">Sign in</a> ·
   <a href="https://gitcandy.com/help/">Help</a> ·
   <a href="https://github.com/IoTSharp/GitCandy/releases/latest">Download</a>
 </p>
@@ -26,7 +26,7 @@ GitCandy is a self-hosted Git service built with ASP.NET Core 10 and EF Core. On
 
 ## Use GitCandy online
 
-Browse [public repositories](https://gitcandy.com/explore) and the [help center](https://gitcandy.com/help/) without an account. On [gitcandy.com](https://gitcandy.com/), signing in takes you to [your workspace](https://gitcandy.com/me). Self-registration on this instance is currently closed. If you need accounts for your team, you can run your own instance.
+Browse [public repositories](https://gitcandy.com/explore) and the [help center](https://gitcandy.com/help/) without an account. Anonymous visitors see the [about page](https://gitcandy.com/about), while signing in takes you to [your home workspace](https://gitcandy.com/home). Self-registration is available at [create account](https://gitcandy.com/account/create). If you need accounts for your team, you can run your own instance.
 
 ## From a push to a release
 
@@ -34,7 +34,7 @@ Browse [public repositories](https://gitcandy.com/explore) and the [help center]
 | --- | --- |
 | Host code | Create private or public repositories under a user or team, push over HTTPS or built-in SSH, and track large files with Git LFS. |
 | Review changes | Link issues to pull requests, review individual lines, require approvals and protect branches. A default-branch push can close a referenced issue. |
-| Plan work | Manage actionable tasks in `/me`, read notifications separately and follow repository activity. Public profiles expose public content only. |
+| Plan work | Manage actionable tasks in `/home`, read notifications separately and follow repository activity. Public profiles expose public content only. |
 | Publish | Create a release from a tag, attach downloads and send signed webhooks to external build services. |
 | Mirror Git refs | Connect GitHub, GitLab or Gitee. Choose one-way pull or push, inspect failures and retry a job from repository settings. Mirrors cover branches and tags, excluding LFS objects, issues and pull requests. |
 
@@ -92,7 +92,7 @@ dotnet test GitCandy.slnx
 
 For an existing checkout, run `git submodule update --init --recursive`. To build locally with Docker, run `docker compose up --build -d` from the repository root.
 
-The client bundle comes from [ClientApp](src/GitCandy/ClientApp). JekyllNet builds the [help center](docs/help) and [product website](docs/website) from separate sources. Published services serve their own assets without Node.js or a CDN.
+The client bundle comes from [ClientApp](src/GitCandy/ClientApp). JekyllNet builds the [help center](docs/help). The public about page is rendered by the ASP.NET Core application and uses its Razor route and static assets.
 
 [Report a bug](https://github.com/IoTSharp/GitCandy/issues) · [Completed milestones](docs/roadmap/completed-milestones.md) · [Hosted deployment](docs/gitcandy-com.md)
 

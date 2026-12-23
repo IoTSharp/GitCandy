@@ -17,31 +17,37 @@ public static class GitCandyEndpointRouteBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
 
+        endpoints.MapGet("/home/about", static context =>
+        {
+            context.Response.StatusCode = Microsoft.AspNetCore.Http.StatusCodes.Status404NotFound;
+            return Task.CompletedTask;
+        });
+
         endpoints.MapControllers();
 
         endpoints.MapControllerRoute(
             name: "account",
-            pattern: "Account/{action}/{name?}",
+            pattern: "account/{action}/{name?}",
             defaults: new { controller = "Account" });
 
         endpoints.MapControllerRoute(
             name: "team",
-            pattern: "Team/{action=Index}/{name?}",
+            pattern: "team/{action=Index}/{name?}",
             defaults: new { controller = "Team" });
 
         endpoints.MapControllerRoute(
             name: "repository",
-            pattern: "Repository/{action=Index}/{name?}/{**path}",
+            pattern: "repository/{action=Index}/{name?}/{**path}",
             defaults: new { controller = "Repository" });
 
         endpoints.MapControllerRoute(
             name: "setting",
-            pattern: "Setting/{action=Edit}",
+            pattern: "setting/{action=Edit}",
             defaults: new { controller = "Setting" });
 
         endpoints.MapControllerRoute(
             name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}")
+            pattern: "{controller=home}/{action=index}/{id?}")
             .WithStaticAssets();
 
         endpoints.MapControllerRoute(

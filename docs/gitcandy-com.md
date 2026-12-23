@@ -15,7 +15,7 @@ GitCandy 以 [https://gitcandy.com/](https://gitcandy.com/) 为正式入口。�
 | 服务 | `gitcandy.service`，开机自启，错误退出后限次重试。应用以独立非特权身份运行，内存上限 340 MiB，单核 CPU 配额 65%。 |
 | 主程序 | `/opt/gitcandy/app`，.NET 10，Web 监听 `127.0.0.1:18164`，内置 Git SSH 直接监听 TCP `22`。 |
 | 运行环境 | `/opt/gitcandy/ops/launch` 和 `/opt/gitcandy/start` 启动独立挂载命名空间。沿用本机已有的 Jammy 环境及 .NET 10.0.15 运行时。Git 2.34.1 来自 Ubuntu Jammy 更新源的 `1:2.34.1-1ubuntu1.20`，应用内路径为 `/opt/gitcandy/git/usr/bin/git`。 |
-| 官网 | 使用 JekyllNet 0.2.5 分别构建 `docs/website` 和 `docs/help`，帮助文件放在站点的 `help/` 下。线上目录为 `/opt/gitcandy/website`。发布前核对三种语言、`product/site.css`、`product/candy.svg`、JS 和帮助清单。 |
+| 官网 | 根域和 `/about` 由 GitCandy ASP.NET Core 应用以 Razor 页面提供，页面专属 CSS、JS 和 SVG 随应用发布。JekyllNet 只构建 `docs/help` 并提供 `/help/`。 |
 | 持久数据 | `/opt/gitcandy/data` 映射为应用内 `/var/lib/gitcandy`，保存 SQLite、仓库、SSH 主机密钥和 Data Protection 密钥。发布时不得覆盖。 |
 
 上线使用新建的 SQLite 数据库。旧 SonnetDB 实例的用户、仓库、LFS 和 SSH 主机密钥均未导入。禁止将旧数据直接覆盖现有数据。恢复历史内容前先核对两端备份和账号归属，另行验证恢复结果。新 Git SSH 的 RSA 公钥指纹经管理连接和公网分别核对，为 `SHA256:wlQHcDIXxiWi1i/ZciunatSY59oR8niPIdCMIaf6OhI`。
@@ -30,7 +30,7 @@ GitCandy 以 [https://gitcandy.com/](https://gitcandy.com/) 为正式入口。�
 
 ## 登录和验收
 
-1. 匿名访问根路径显示静态官网，右上角的登录链接直达 `/Account/Login`。关闭自助注册时，登录页不显示创建账号链接。
-2. 有身份 Cookie 时，入口让应用执行 Identity 校验。无效 Cookie 仍显示官网。已认证用户访问 `/` 或 `/index.html` 进入 `/me`。退出后回到官网，再访问工作台需要登录。
+1. 匿名访问 `/` 重定向到 `/about`，关于页面右上角提供登录和创建账号链接，分别直达 `/account/login` 与 `/account/create`。
+2. 有身份 Cookie 时，入口让应用执行 Identity 校验。无效 Cookie 仍显示 `/about`。已认证用户访问 `/` 进入 `/home`。退出后回到 `/about`，再访问工作台需要登录。
 3. 查看 `/health/ready` 的 HTTP 状态和正文，预期为 200 和 `Healthy`。同时核对 `/explore`、`/help/`、登录页、工作台及 SSH 握手。就绪检查不能代替真实仓库读写和 LFS 验收。
-4. 回滚应用时先核对数据库迁移兼容性，保护持久数据并保留一致备份。优先在英国机上恢复上一版应用和静态文件。若仅应用不可用，保留 Caddy 的官网与帮助路径，单独检查 `gitcandy.service`。入口配置与区域监控共用，改动前需比对当前文件、备份和校验，加载后也要回读区域监控。
+4. 回滚应用时先核对数据库迁移兼容性，保护持久数据并保留一致备份。优先在英国机上恢复上一版应用和 `/about` 资源。若仅应用不可用，Caddy 仍可保留 `/help/` 静态路径，根域首页由应用恢复后再验收。入口配置与区域监控共用，改动前需比对当前文件、备份和校验，加载后也要回读区域监控。

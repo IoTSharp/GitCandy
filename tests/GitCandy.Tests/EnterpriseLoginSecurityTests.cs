@@ -24,7 +24,7 @@ public sealed class EnterpriseLoginSecurityTests
         var challenge = service.Create(
             beginContext.Response,
             42,
-            "/me",
+            "/home",
             "https://gitcandy.example/EnterpriseLogin/Callback");
         var setCookie = beginContext.Response.Headers.SetCookie.ToString();
         var cookie = setCookie.Split(';', 2)[0];
@@ -38,7 +38,7 @@ public sealed class EnterpriseLoginSecurityTests
 
         Assert.IsNotNull(state);
         Assert.AreEqual(42, state.ConnectionId);
-        Assert.AreEqual("/me", state.ReturnUrl);
+        Assert.AreEqual("/home", state.ReturnUrl);
         Assert.AreEqual(challenge.Nonce, state.Nonce);
         Assert.IsNull(service.Consume(
             new DefaultHttpContext().Request,

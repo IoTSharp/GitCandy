@@ -36,7 +36,7 @@ Provider 配置必须显式启用。数据库、企业身份和远程 Git Provid
 
 ## 远程 Git Provider
 
-登录用户可从工作台设置进入 `/me/remotes`，连接 GitHub、GitLab 或 Gitee，测试凭据并分页查看该凭据可访问的仓库。当前连接方式接受 PAT、已有 OAuth access token，以及有明确到期时间的 GitHub App installation token。交互式 OAuth consent、GitHub App private key/JWT 和自动换取 installation token 不在当前版本中。
+登录用户可从工作台设置进入 `/home/remotes`，连接 GitHub、GitLab 或 Gitee，测试凭据并分页查看该凭据可访问的仓库。当前连接方式接受 PAT、已有 OAuth access token，以及有明确到期时间的 GitHub App installation token。交互式 OAuth consent、GitHub App private key/JWT 和自动换取 installation token 不在当前版本中。
 
 配置位于 `GitCandy:Remotes`：
 

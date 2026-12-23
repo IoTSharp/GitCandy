@@ -36,8 +36,9 @@ guide: Deployment guide
 copy: Copy commands
 copied: Copied
 instance_title: Use GitCandy online
-instance_text: Browse public repositories without signing in. Self-registration is closed for now. Team members with an account on this site can sign in to their workspace.
+instance_text: Browse public repositories without signing in. Self-registration is open, so you can create an account and access your workspace.
 explore: Explore repositories
+register: Create an account
 sign_in: Sign in
 account: Accounts and workspace
 feedback: Report an issue

@@ -30,12 +30,15 @@ public sealed class MvcPageSmokeTests
         await using var fixture = await MvcWebFixture.CreateAsync();
 
         using var anonymousResponse = await fixture.Client.GetAsync("/");
-        Assert.AreEqual(HttpStatusCode.OK, anonymousResponse.StatusCode);
-        var anonymousHtml = await anonymousResponse.Content.ReadAsStringAsync();
+        Assert.AreEqual(HttpStatusCode.Redirect, anonymousResponse.StatusCode);
+        Assert.AreEqual("/about", anonymousResponse.Headers.Location?.OriginalString);
+        using var aboutResponse = await fixture.Client.GetAsync("/about");
+        Assert.AreEqual(HttpStatusCode.OK, aboutResponse.StatusCode);
+        var anonymousHtml = await aboutResponse.Content.ReadAsStringAsync();
         StringAssert.Contains(anonymousHtml, "class=\"landing-body\"");
         StringAssert.Contains(anonymousHtml, "id=\"collaboration\"");
         StringAssert.Contains(anonymousHtml, "/brand/gitcandy-mark.svg");
-        StringAssert.Contains(anonymousHtml, "/Account/Login?returnUrl=%2F");
+        StringAssert.Contains(anonymousHtml, "/account/login");
 
         using var logoResponse = await fixture.Client.GetAsync("/brand/gitcandy-mark.svg");
         Assert.AreEqual(HttpStatusCode.OK, logoResponse.StatusCode);
@@ -46,28 +49,28 @@ public sealed class MvcPageSmokeTests
 
         using var authenticatedResponse = await fixture.Client.GetAsync("/");
         Assert.AreEqual(HttpStatusCode.Redirect, authenticatedResponse.StatusCode);
-        Assert.AreEqual("/me", authenticatedResponse.Headers.Location?.OriginalString);
+        Assert.AreEqual("/home", authenticatedResponse.Headers.Location?.OriginalString);
     }
 
     [TestMethod]
     public async Task Login_WithRegistrationClosed_HidesSignupAndReturnsToPublicHomeOnSignOut()
     {
         await using var fixture = await MvcWebFixture.CreateAsync(allowRegistration: false);
-        var login = await fixture.Client.GetStringAsync("/Account/Login");
-        Assert.IsFalse(login.Contains("href=\"/Account/Create\"", StringComparison.Ordinal));
+        var login = await fixture.Client.GetStringAsync("/account/login");
+        Assert.IsFalse(login.Contains("href=\"/account/create\"", StringComparison.Ordinal));
         StringAssert.Contains(login, "Self-registration is closed");
-        using var registration = await fixture.Client.GetAsync("/Account/Create");
+        using var registration = await fixture.Client.GetAsync("/account/create");
         Assert.AreEqual(HttpStatusCode.NotFound, registration.StatusCode);
 
         await fixture.CreateAdministratorAsync();
         await fixture.LoginAsync("m5-admin", AdministratorPassword);
-        var dashboard = await fixture.Client.GetStringAsync("/me");
-        StringAssert.Contains(dashboard, "/Account/Logout?returnUrl=%2F");
-        var token = await fixture.GetAntiforgeryTokenAsync("/me");
-        using var logout = await fixture.PostFormAsync("/Account/Logout?returnUrl=%2F", token, new Dictionary<string, string>());
+        var dashboard = await fixture.Client.GetStringAsync("/home");
+        StringAssert.Contains(dashboard, "/account/logout");
+        var token = await fixture.GetAntiforgeryTokenAsync("/home");
+        using var logout = await fixture.PostFormAsync("/account/logout?returnUrl=%2F", token, new Dictionary<string, string>());
         Assert.AreEqual(HttpStatusCode.Redirect, logout.StatusCode);
         Assert.AreEqual("/", logout.Headers.Location?.OriginalString);
-        StringAssert.Contains(await fixture.Client.GetStringAsync("/"), "class=\"landing-body\"");
+        StringAssert.Contains(await fixture.Client.GetStringAsync("/about"), "class=\"landing-body\"");
     }
 
     [TestMethod]
@@ -76,12 +79,12 @@ public sealed class MvcPageSmokeTests
         await using var fixture = await MvcWebFixture.CreateAsync();
         await fixture.SeedRepositoriesAsync();
 
-        foreach (var path in new[] { "/me", "/todos", "/notifications", "/me/repositories", "/me/settings", "/me/remotes" })
+        foreach (var path in new[] { "/home", "/todos", "/notifications", "/home/repositories", "/home/settings", "/home/remotes" })
         {
             using var response = await fixture.Client.GetAsync(path);
             Assert.AreEqual(HttpStatusCode.Redirect, response.StatusCode, path);
             Assert.IsNotNull(response.Headers.Location);
-            StringAssert.StartsWith(response.Headers.Location.AbsolutePath, "/Account/Login");
+            StringAssert.StartsWith(response.Headers.Location.AbsolutePath, "/account/login");
         }
         var explore = await fixture.GetStringAsync("/explore");
         StringAssert.Contains(explore, "public-repository");
@@ -102,14 +105,14 @@ public sealed class MvcPageSmokeTests
 
         await fixture.CreateAdministratorAsync();
         await fixture.LoginAsync("m5-admin", AdministratorPassword);
-        var dashboard = await fixture.GetStringAsync("/me");
+        var dashboard = await fixture.GetStringAsync("/home");
         StringAssert.Contains(dashboard, "Needs your attention");
         StringAssert.Contains(dashboard, "Activity feed");
         StringAssert.Contains(dashboard, "Public repositories");
         StringAssert.Contains(await fixture.GetStringAsync("/notifications/preferences"), "Notification delivery");
-        var settings = await fixture.GetStringAsync("/me/settings");
+        var settings = await fixture.GetStringAsync("/home/settings");
         StringAssert.Contains(settings, "Remote accounts");
-        var remotes = await fixture.GetStringAsync("/me/remotes");
+        var remotes = await fixture.GetStringAsync("/home/remotes");
         StringAssert.Contains(remotes, "GitHub");
         StringAssert.Contains(remotes, "GitLab");
         StringAssert.Contains(remotes, "Gitee");
@@ -139,7 +142,7 @@ public sealed class MvcPageSmokeTests
         StringAssert.Contains(html, "class=\"theme-control\"");
         Assert.IsFalse(html.Contains("bootstrap.css", StringComparison.OrdinalIgnoreCase));
         Assert.IsFalse(html.Contains("jquery", StringComparison.OrdinalIgnoreCase));
-        StringAssert.Contains(html, "/Account/Login?returnUrl=");
+        StringAssert.Contains(html, "/account/login");
 
         var accountHtml = await fixture.GetStringAsync("/Account/Detail/profile-user");
         StringAssert.Contains(accountHtml, "public-repository");
@@ -298,7 +301,7 @@ public sealed class MvcPageSmokeTests
         Assert.IsFalse(webhooksHtml.Contains("whsec_", StringComparison.Ordinal));
         var mirrorsHtml = await fixture.GetStringAsync("/m5-admin/m5-repository/settings/mirrors");
         StringAssert.Contains(mirrorsHtml, "Repository mirrors");
-        StringAssert.Contains(mirrorsHtml, "/me/remotes");
+        StringAssert.Contains(mirrorsHtml, "/home/remotes");
         StringAssert.Contains(
             await fixture.GetStringAsync("/m5-admin/m5-repository/settings/audit"),
             "rule.save");

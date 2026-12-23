@@ -36,8 +36,9 @@ guide: Guide de déploiement
 copy: Copier les commandes
 copied: Copié
 instance_title: Utiliser GitCandy en ligne
-instance_text: Les dépôts publics sont accessibles sans connexion. Les inscriptions sont fermées pour le moment. Si vous avez un compte sur ce site, connectez-vous à votre espace de travail.
+instance_text: Consultez les dépôts publics sans vous connecter. Les inscriptions sont ouvertes pour créer un compte et accéder à votre espace de travail.
 explore: Explorer les dépôts
+register: Créer un compte
 sign_in: Se connecter
 account: Compte et espace personnel
 feedback: Signaler un problème

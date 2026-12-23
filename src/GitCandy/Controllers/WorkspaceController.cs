@@ -8,7 +8,7 @@ namespace GitCandy.Controllers;
 
 [Authorize]
 [AutoValidateAntiforgeryToken]
-[Route("me")]
+[Route("home")]
 public sealed class WorkspaceController(IWorkspaceService workspaceService, ICurrentUser currentUser) : CandyControllerBase
 {
     [HttpGet]
@@ -18,6 +18,9 @@ public sealed class WorkspaceController(IWorkspaceService workspaceService, ICur
         return View(new WorkspaceIndexViewModel(currentUser.UserName ?? "GitCandy user",
             await workspaceService.GetDashboardAsync(currentUser.UserId, currentUser.IsAdministrator, cancellationToken)));
     }
+
+    [HttpGet("/me")]
+    public IActionResult LegacyIndex() => RedirectToActionPermanent(nameof(Index));
 
     [HttpGet("repositories")]
     public async Task<IActionResult> Repositories(CancellationToken cancellationToken) =>

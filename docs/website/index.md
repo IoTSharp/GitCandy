@@ -36,8 +36,9 @@ guide: 查看部署指南
 copy: 复制命令
 copied: 已复制
 instance_title: 访问在线实例
-instance_text: 无需登录即可浏览公开仓库。本站暂未开放自助注册，已有本站账号的团队成员可登录工作台。
+instance_text: 无需登录即可浏览公开仓库。本站已开放自助注册，注册后即可进入个人工作台。
 explore: 浏览公开仓库
+register: 创建账号
 sign_in: 登录 GitCandy
 account: 账号与工作台
 feedback: 报告问题
