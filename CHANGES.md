@@ -5,6 +5,7 @@
 
 #### Changed
  - Unified the public entry with the ASP.NET Core host. Anonymous visitors use `/about`, authenticated users use `/home`, and generated web URLs use lowercase route segments. Self-registration remains controlled by `GitCandy:Application:AllowRegisterUser`.
+ - Enabled self-registration on the hosted `gitcandy.com` instance through its explicit production configuration.
 
 ### GitCandy v0.3.0 · 2026-12-23
 
