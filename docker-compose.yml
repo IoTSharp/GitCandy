@@ -1,6 +1,15 @@
 name: gitcandy
 
 services:
+  sonnetdb:
+    image: iotsharp/sonnetdb:latest
+    ports:
+      - "${SONNETDB_HTTP_PORT:-5080}:5080"
+      - "${SONNETDB_FRAME_PORT:-5081}:5081"
+    volumes:
+      - sonnetdb-data:/data
+    restart: unless-stopped
+
   gitcandy:
     image: ${GITCANDY_IMAGE:-ghcr.io/iotsharp/gitcandy:latest}
     ports:
@@ -8,10 +17,16 @@ services:
       - "${GITCANDY_SSH_PORT:-2222}:2222"
     volumes:
       - gitcandy-data:/var/lib/gitcandy
+    environment:
+      ConnectionStrings__GitCandy: "Data Source=sonnetdb+http://sonnetdb:5080/gitcandy;Token=${SONNETDB_TOKEN:-}"
+      GitCandy__Database__Provider: SonnetDB
+    depends_on:
+      - sonnetdb
     read_only: true
     tmpfs:
       - /tmp
     restart: unless-stopped
 
 volumes:
+  sonnetdb-data:
   gitcandy-data:

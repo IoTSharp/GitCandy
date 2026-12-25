@@ -17,7 +17,7 @@ public sealed class SonnetDbDesignTimeGitCandyDbContextFactory : IDesignTimeDbCo
     {
         var connectionString = args.FirstOrDefault(static arg =>
                 arg.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
-            ?? "Data Source=.data/gitcandy-sonnetdb-design";
+            ?? "Data Source=sonnetdb+http://127.0.0.1:5080/gitcandy";
 
         var services = new ServiceCollection();
         var options = new GitCandyDatabaseOptions

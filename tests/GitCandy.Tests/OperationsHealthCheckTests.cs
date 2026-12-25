@@ -1,6 +1,5 @@
 using GitCandy.Configuration;
 using GitCandy.Operations;
-using Microsoft.Data.Sqlite;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,14 +44,13 @@ public sealed class OperationsHealthCheckTests
                 registration => registration.Tags.Contains("ready"));
 
             Assert.AreEqual(HealthStatus.Healthy, result.Status);
-            Assert.IsTrue(File.Exists(databasePath));
+            Assert.IsTrue(Directory.Exists(databasePath));
             Assert.IsTrue(Directory.Exists(repositoryPath));
-            Assert.IsTrue(Directory.Exists(cachePath));
-            Assert.HasCount(5, result.Entries);
+            Assert.IsFalse(Directory.Exists(cachePath));
+            Assert.HasCount(4, result.Entries);
         }
         finally
         {
-            SqliteConnection.ClearAllPools();
             Directory.Delete(tempRoot, recursive: true);
         }
     }

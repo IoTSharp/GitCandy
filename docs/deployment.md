@@ -37,16 +37,17 @@ Docker Hub 发布需要仓库 secrets `DOCKERHUB_USERNAME` 和 `DOCKERHUB_TOKEN`
 
 1. 解压 Release 中的 Compose 包，或使用仓库根目录的文件。
 2. 将 `.env.example` 复制为 `.env`，把 `GITCANDY_IMAGE` 固定到明确版本，生产环境不要长期使用 `latest`。
-3. 启动服务并检查 readiness。
+3. 启动 SonnetDB Server and GitCandy, then check readiness for both services.
 
 ```bash
 docker compose pull
 docker compose up -d
 docker compose ps
+curl --fail http://127.0.0.1:5080/health/ready
 curl --fail http://127.0.0.1:8080/health/ready
 ```
 
-GitCandy 主程序会在 Web、SSH、Quartz 和其他 hosted service 启动前检查 EF Core pending migrations；有待应用版本时自动迁移，没有时直接继续。迁移失败会让进程以失败状态退出，不会在旧 schema 上开始监听。`GitCandy --migrate` 仍可用于只执行迁移后退出，但 Compose 不再需要单独的迁移服务。
+GitCandy 主程序会在 Web、SSH、Quartz 和其他 hosted service 启动前检查独立 SonnetDB Server 的 EF Core pending migrations；有待应用版本时自动迁移，没有时直接继续。迁移失败会让进程以失败状态退出，不会在旧 schema 上开始监听。GitCandy 的数据库、KV 缓存和 durable job 状态都位于 SonnetDB。`GitCandy --migrate` 仍可用于只执行迁移后退出，但 Compose 不再需要单独的迁移服务。
 
 帮助站点只在构建/发布阶段由固定 JekyllNet local tool 从 `docs/help` Markdown 生成。生产启动和请求不会解析 Markdown，也不需要 JekyllNet、Node.js、网络或 SonnetDB。不要在服务器上手工覆盖 `wwwroot/help`；升级和回滚时应把它与同一应用产物整体替换。
 
@@ -54,7 +55,7 @@ GitCandy 主程序会在 Web、SSH、Quartz 和其他 hosted service 启动前�
 
 默认端口为 HTTP `8080`、SSH `2222`，持久状态位于 `gitcandy-data` volume。可在 `.env` 修改宿主机映射端口，不要修改容器内 SSH 端口而不同步 `GitCandy__Application__SshPort`。
 
-容器内端口、SQLite、repository、cache、SSH host key 和 Data Protection key ring 的生产默认值统一定义在主程序的 `appsettings.json`，`docker-compose.yml` 不再重复列出这些应用配置。需要修改时可通过 Compose override 文件把自定义 `appsettings.Production.json` 只读挂载到 `/app/appsettings.Production.json`，也可继续使用 ASP.NET Core 环境变量；环境变量把 `:` 替换为 `__`，并覆盖 JSON 配置。不要把密码、token 或私钥写入 Compose 文件或提交到仓库。
+容器内端口、SonnetDB Server 地址、repository、cache、SSH host key 和 Data Protection key ring 的生产默认值统一定义在主程序的 `appsettings.json` 和 Compose 环境覆盖中。需要修改时可通过 Compose override 文件把自定义 `appsettings.Production.json` 只读挂载到 `/app/appsettings.Production.json`，也可继续使用 ASP.NET Core 环境变量；环境变量把 `:` 替换为 `__`，并覆盖 JSON 配置。不要把密码、token 或私钥写入 Compose 文件或提交到仓库。
 
 Web 登录 cookie 始终带 `Secure`。公网部署必须在 `8080` 前放置支持长请求和流式响应的 TLS reverse proxy，并正确转发 scheme、host 和客户端地址。Git Smart HTTP 的 request body 上限和 timeout 也要在代理层设置为不低于 GitCandy 的 `GitCandy:GitHttp` 配置。不要对 pack 响应启用代理缓冲。
 
@@ -119,7 +120,7 @@ Invoke-WebRequest http://127.0.0.1:8080/health/ready
 | 旧 MVC5 配置 | ASP.NET Core 配置 | 说明 |
 | --- | --- | --- |
 | `connectionStrings/GitCandyContext` | `ConnectionStrings:GitCandy` | SQLite 不再使用 `BinaryGUID=True`；Identity 使用新 schema |
-| provider name / 旧 EF6 provider | `GitCandy:Database:Provider` | 当前主 host 发布路径为 SQLite-first |
+| provider name / 旧 EF6 provider | `GitCandy:Database:Provider` | 当前主 host 固定使用 SonnetDB Server |
 | `appSettings/LogPathFormat` | 不迁移 | 日志输出由 ASP.NET Core logging provider 和部署宿主管理 |
 | `appSettings/UserConfiguration` | `GitCandy:Application:UserConfigurationPath` | 只用于保留配置和 RSA host key 导入 |
 | `config.xml/RepositoryPath` | `GitCandy:Application:RepositoryPath` | 相对路径基于 content root；外部目录使用绝对路径 |
@@ -228,9 +229,9 @@ SCIM 使用独立 Bearer authentication scheme，不接受浏览器 cookie、PAT
 
 | 数据 | Compose | Linux | Windows | 备份要求 |
 | --- | --- | --- | --- | --- |
-| SQLite database | `/var/lib/gitcandy/GitCandy.db` | `/var/lib/gitcandy/GitCandy.db` | `%ProgramData%\GitCandy\GitCandy.db` | 必须 |
+| SonnetDB database | SonnetDB `sonnetdb-data` volume | SonnetDB Server data root | SonnetDB Server data root | 必须，与 GitCandy 配置和 tokens 一起备份 |
 | repositories | `/var/lib/gitcandy/repositories` | `/var/lib/gitcandy/repositories` | `%ProgramData%\GitCandy\repositories` | 必须 |
-| cache | `/var/lib/gitcandy/cache` | `/var/lib/gitcandy/cache` | `%ProgramData%\GitCandy\cache` | 可选，可重建 |
+| SonnetDB KV cache | SonnetDB database/keyspace `gitcandy_cache` | SonnetDB Server keyspace | SonnetDB Server keyspace | 与 SonnetDB 一起备份，可按 TTL 重建 |
 | SSH host key | `/var/lib/gitcandy/ssh-host-key.xml` | 同左 | `%ProgramData%\GitCandy\ssh-host-key.xml` | 必须且按私钥保护 |
 | Data Protection keys | `/var/lib/gitcandy/data-protection-keys` | 同左 | `%ProgramData%\GitCandy\data-protection-keys` | 必须 |
 
@@ -271,14 +272,14 @@ readiness 失败时返回 HTTP 503，默认响应不会暴露数据库连接串�
 
 Release workflow 用固定在 `.config/dotnet-tools.json` 的 `dotnet-ef` 生成：
 
-- `sqlite.sql`：从空数据库创建当前 SQLite schema。
-- `sqlserver-idempotent.sql`：用于 SQL Server schema 审阅和后续独立部署验证；当前主 host 仍是 SQLite-first。
+- SonnetDB EF migrations：用于创建和升级当前生产 schema，目标是独立 SonnetDB Server。
+- SQLite/SQL Server migration SQL：只用于历史迁移证据和兼容性审阅，不是生产 host 的启动目标。
 
 生产升级前先审阅对应版本 SQL 和 migration 差异，并完成备份。普通 GitCandy 启动会检测并自动应用 pending migrations；`GitCandy --migrate` 保留为只迁移后退出的运维入口。自动迁移只处理当前 EF Core schema，不导入或改写旧 MVC5 用户数据库。
 
 ## 备份和恢复
 
-一致性备份必须阻止新 Web/SSH push，并停止 GitCandy 进程。SQLite 的 database、`-wal`、`-shm` 文件不能在写入期间随意分别复制。
+一致性备份必须阻止新 Web/SSH push，并停止 GitCandy 与 SonnetDB Server 的写入。SonnetDB database directory、Server instance metadata、repositories、host keys 和 Data Protection keys 必须按同一时间点备份。GitCandy 的本地 cache 可重建。
 
 1. 停止 `gitcandy` 容器或系统服务。
 2. 备份数据库文件、完整 repositories、SSH host key、Data Protection keys 和生产配置。
@@ -286,7 +287,7 @@ Release workflow 用固定在 `.config/dotnet-tools.json` 的 `dotnet-ef` 生成
 4. 记录备份对应的 GitCandy image/version 和 migration 版本。
 5. 重新启动并验证 readiness、登录、clone/fetch/push 和 SSH host key 指纹。
 
-发布门禁使用 `tools/operations/Invoke-RecoveryRehearsal.ps1` 对 `GitCandy.db`、repositories、LFS 和 Data Protection keys 建立同一 SHA-256 清单并恢复到隔离目录。生产演练仍必须先停止写入；脚本不会替代 SQLite 在线备份协议，也不会覆盖活动数据目录。版本回滚只能回到兼容当前 schema 的版本；否则先恢复与旧版本同时取得的完整一致性备份。
+发布门禁使用 `tools/operations/Invoke-RecoveryRehearsal.ps1` 对 SonnetDB backup、repositories、LFS 和 Data Protection keys 建立同一 SHA-256 清单并恢复到隔离目录。生产演练仍必须先停止写入，脚本不会覆盖活动数据目录。版本回滚只能回到兼容当前 schema 的版本，否则先恢复与旧版本同时取得的完整一致性备份。
 
 Compose 可在停止主服务后复制持久目录：
 

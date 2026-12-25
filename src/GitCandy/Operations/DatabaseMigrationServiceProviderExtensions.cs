@@ -27,7 +27,6 @@ public static class DatabaseMigrationServiceProviderExtensions
             .CreateLogger("GitCandy.DatabaseMigration");
 
         Directory.CreateDirectory(paths.RepositoryPath);
-        Directory.CreateDirectory(paths.CachePath);
         CreateParentDirectory(paths.UserConfigurationPath);
         CreateParentDirectory(paths.SshHostKeyPath);
         Directory.CreateDirectory(paths.DataProtectionKeysPath);

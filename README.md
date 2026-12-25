@@ -22,7 +22,7 @@
   <a href="LICENSE.md">MIT license</a>
 </p>
 
-GitCandy is a self-hosted Git service built with ASP.NET Core 10 and EF Core. One process serves the web interface, Git over HTTP and SSH, and background jobs. SQLite is the default database. You can run a small installation without a separate database server or an external SSH daemon.
+GitCandy is a self-hosted Git service built with ASP.NET Core 10 and EF Core. One process serves the web interface, Git over HTTP and SSH, and background jobs. Production data, KV cache and durable job state use an independent SonnetDB Server. GitCandy does not start SonnetDB.Core as an embedded production database.
 
 ## Use GitCandy online
 

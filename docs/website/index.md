@@ -31,7 +31,7 @@ sample_changes: 文件变更
 sample_merge: 已合并
 sample_release: 发布版本
 deploy_title: 让 Git 跑在自己的服务器上。
-deploy_text: 下载源码并进入项目目录，用 Docker Compose 启动服务。默认使用 SQLite，仓库与数据保存在持久卷中。对外开放前请配置 HTTPS 反向代理。
+deploy_text: 下载源码并进入项目目录，用 Docker Compose 启动 GitCandy 和独立 SonnetDB Server。生产数据与 KV 状态保存在 SonnetDB 持久卷中，仓库仍使用 GitCandy 数据卷。对外开放前请配置 HTTPS 反向代理。
 guide: 查看部署指南
 copy: 复制命令
 copied: 已复制

@@ -11,7 +11,6 @@ using GitCandy.Data;
 using GitCandy.Data.Configuration;
 using GitCandy.Data.Identity;
 using GitCandy.Data.SonnetDB;
-using GitCandy.Data.Sqlite;
 using GitCandy.Diagnostics;
 using GitCandy.Git;
 using GitCandy.Identity;
@@ -40,6 +39,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
 using Quartz;
 
@@ -246,8 +246,17 @@ public static class WebServiceCollectionExtensions
             });
         });
 
-        services.AddMemoryCache();
-        services.TryAddSingleton<IApplicationCache, MemoryApplicationCache>();
+        services.AddHttpClient("GitCandy.SonnetDB");
+        services.TryAddSingleton<IApplicationCache>(serviceProvider =>
+        {
+            var clientFactory = serviceProvider.GetRequiredService<IHttpClientFactory>();
+            var databaseOptions = serviceProvider
+                .GetRequiredService<IOptions<GitCandyDatabaseOptions>>()
+                .Value;
+            return new SonnetDbApplicationCache(
+                clientFactory.CreateClient("GitCandy.SonnetDB"),
+                databaseOptions.ConnectionString);
+        });
 
         services.AddLocalization(options => options.ResourcesPath = "Resources");
         services.Configure<RequestLocalizationOptions>(options =>
@@ -333,7 +342,7 @@ public static class WebServiceCollectionExtensions
         services.Configure<GitReceiveHookOptions>(options =>
         {
             options.CommandAssemblyPath = typeof(WebServiceCollectionExtensions).Assembly.Location;
-            options.DatabaseProvider = database.Provider.ToString();
+            options.DatabaseProvider = GitCandyDatabaseProvider.SonnetDB.ToString();
             options.DatabaseConnectionString = database.ConnectionString;
         });
     }
@@ -465,21 +474,18 @@ public static class WebServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var provider = GitCandyDatabaseOptionsReader.Read(configuration).Provider;
-        return services.AddGitCandyData(configuration, builder =>
-        {
-            switch (provider)
+        var sonnetConfiguration = new ConfigurationBuilder()
+            .AddConfiguration(configuration)
+            .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                case GitCandyDatabaseProvider.Sqlite:
-                    builder.AddSqlite();
-                    break;
-                case GitCandyDatabaseProvider.SonnetDB:
-                    builder.AddSonnetDB();
-                    break;
-                default:
-                    throw new NotSupportedException(
-                        $"GitCandy database provider '{provider}' is not available in this host.");
-            }
+                [$"{GitCandyDatabaseOptions.SectionName}:Provider"] =
+                    GitCandyDatabaseProvider.SonnetDB.ToString()
+            })
+            .Build();
+
+        return services.AddGitCandyData(sonnetConfiguration, builder =>
+        {
+            builder.AddSonnetDB();
         });
     }
 

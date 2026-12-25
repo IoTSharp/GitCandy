@@ -13,7 +13,7 @@ public static class GitCandyDatabaseProviderParser
     /// <returns>配置值受支持时返回 true。</returns>
     public static bool TryParse(string? value, out GitCandyDatabaseProvider provider)
     {
-        provider = GitCandyDatabaseProvider.Sqlite;
+        provider = GitCandyDatabaseProvider.SonnetDB;
 
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -24,6 +24,8 @@ public static class GitCandyDatabaseProviderParser
             .Replace("_", string.Empty, StringComparison.Ordinal)
             .Replace(" ", string.Empty, StringComparison.Ordinal);
 
+        // Legacy aliases remain readable for migration fixtures. The production host ignores
+        // the selected legacy provider and always registers SonnetDB.
         if (string.Equals(normalized, "sqlite", StringComparison.OrdinalIgnoreCase)
             || string.Equals(normalized, "sqlite3", StringComparison.OrdinalIgnoreCase))
         {

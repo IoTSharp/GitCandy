@@ -16,7 +16,7 @@ canonical: docs/help/current/index.md
 
 # 当前版本概览
 
-GitCandy 是单进程、自托管的 Git 服务。一个 ASP.NET Core host 同时承载 Web UI、Git Smart HTTP、内置 SSH、Quartz 作业和后台入口，默认使用 SQLite，也保留 SQL Server 与显式 SonnetDB Provider 路径。
+GitCandy 是单进程、自托管的 Git 服务。一个 ASP.NET Core host 同时承载 Web UI、Git Smart HTTP、内置 SSH、Quartz 作业和后台入口。生产数据库、KV 缓存和 durable job 状态使用独立 SonnetDB Server，GitCandy 不在生产进程内启动嵌入式 SonnetDB.Core。
 
 ## 当前能力
 

@@ -22,7 +22,7 @@
   <a href="LICENSE.md">MIT 许可证</a>
 </p>
 
-GitCandy 是基于 ASP.NET Core 10 和 EF Core 的自托管 Git 服务。一个进程就能提供网页、Git HTTP、内置 SSH 和后台任务。默认使用 SQLite，小团队可以省去单独维护数据库服务器和 Git SSH 守护进程的工作。
+GitCandy 是基于 ASP.NET Core 10 和 EF Core 的自托管 Git 服务。一个进程就能提供网页、Git HTTP、内置 SSH 和后台任务。生产数据、KV 缓存和 durable job 状态统一使用独立 SonnetDB Server。GitCandy 不在生产进程内嵌入 SonnetDB.Core 作为数据库。
 
 ## 在线使用
 

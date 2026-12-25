@@ -6,6 +6,13 @@
 #### Changed
  - Unified the public entry with the ASP.NET Core host. Anonymous visitors use `/about`, authenticated users use `/home`, and generated web URLs use lowercase route segments. Self-registration remains controlled by `GitCandy:Application:AllowRegisterUser`.
  - Enabled self-registration on the hosted `gitcandy.com` instance through its explicit production configuration.
+ - Made SonnetDB the only production database registration. The Web host ignores legacy provider selection for runtime registration and always uses `GitCandy.Data.SonnetDB`.
+ - Changed the default deployment topology to a separate SonnetDB Server. GitCandy now points to `sonnetdb+http://...` and keeps the EF relational schema, KV cache and durable mirror state on that server.
+ - Removed the local cache directory from startup migration and readiness checks. The application cache now uses the `gitcandy_cache` SonnetDB KV keyspace.
+ - Reworked repository permission lookup to resolve repository IDs before role checks, avoiding correlated subqueries that the current SonnetDB relational executor does not support.
+
+#### Added
+ - Added a SonnetDB KV-backed application cache and Compose service wiring for SonnetDB Server.
 
 ### GitCandy v0.3.0 · 2026-12-23
 

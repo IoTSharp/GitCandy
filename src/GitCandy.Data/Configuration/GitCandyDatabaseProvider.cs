@@ -5,23 +5,17 @@ namespace GitCandy.Data.Configuration;
 /// </summary>
 public enum GitCandyDatabaseProvider
 {
-    /// <summary>
-    /// SQLite provider，作为默认本地数据库。
-    /// </summary>
+    /// <summary>历史 SQLite 迁移测试 provider。生产 host 不注册此 provider。</summary>
     Sqlite,
 
-    /// <summary>
-    /// SQL Server provider，用于生成和部署 SQL Server schema。
-    /// </summary>
+    /// <summary>历史 SQL Server 迁移测试 provider。生产 host 不注册此 provider。</summary>
     SqlServer,
 
-    /// <summary>
-    /// PostgreSQL provider，用于 pgsql 部署。
-    /// </summary>
+    /// <summary>历史 PostgreSQL 迁移测试 provider。生产 host 不注册此 provider。</summary>
     PostgreSql,
 
     /// <summary>
-    /// SonnetDB provider，用于 SonnetDB 单依赖部署。
+    /// SonnetDB provider。GitCandy 的所有持久化、缓存和队列数据都通过独立的 SonnetDB Server 访问。
     /// </summary>
     SonnetDB
 }

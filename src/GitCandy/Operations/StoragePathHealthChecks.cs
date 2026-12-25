@@ -23,7 +23,7 @@ public sealed class RepositoryPathHealthCheck(IGitCandyApplicationPaths paths) :
 }
 
 /// <summary>
-/// 验证 cache 根目录存在且可写。
+/// 兼容保留的 cache 路径检查。应用缓存已经迁移到 SonnetDB KV，不再注册此检查。
 /// </summary>
 public sealed class CachePathHealthCheck(IGitCandyApplicationPaths paths) : IHealthCheck
 {

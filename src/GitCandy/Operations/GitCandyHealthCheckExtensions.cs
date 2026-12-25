@@ -22,7 +22,6 @@ public static class GitCandyHealthCheckExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddSingleton<RepositoryPathHealthCheck>();
-        services.TryAddSingleton<CachePathHealthCheck>();
         services.TryAddSingleton<GitBackendHealthCheck>();
         services.TryAddSingleton<SshListenerHealthCheck>();
 
@@ -34,11 +33,6 @@ public static class GitCandyHealthCheckExtensions
                 timeout: TimeSpan.FromSeconds(5))
             .AddCheck<RepositoryPathHealthCheck>(
                 "repository-path",
-                failureStatus: HealthStatus.Unhealthy,
-                tags: [ReadyTag],
-                timeout: TimeSpan.FromSeconds(5))
-            .AddCheck<CachePathHealthCheck>(
-                "cache-path",
                 failureStatus: HealthStatus.Unhealthy,
                 tags: [ReadyTag],
                 timeout: TimeSpan.FromSeconds(5))

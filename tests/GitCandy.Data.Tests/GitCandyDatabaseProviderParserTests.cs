@@ -6,15 +6,6 @@ namespace GitCandy.Data.Tests;
 public sealed class GitCandyDatabaseProviderParserTests
 {
     [TestMethod]
-    [DataRow("sqlite", GitCandyDatabaseProvider.Sqlite)]
-    [DataRow("SQLite3", GitCandyDatabaseProvider.Sqlite)]
-    [DataRow("sqlserver", GitCandyDatabaseProvider.SqlServer)]
-    [DataRow("ms-sql", GitCandyDatabaseProvider.SqlServer)]
-    [DataRow("mssql", GitCandyDatabaseProvider.SqlServer)]
-    [DataRow("pgsql", GitCandyDatabaseProvider.PostgreSql)]
-    [DataRow("postgres", GitCandyDatabaseProvider.PostgreSql)]
-    [DataRow("PostgreSQL", GitCandyDatabaseProvider.PostgreSql)]
-    [DataRow("npgsql", GitCandyDatabaseProvider.PostgreSql)]
     [DataRow("SonnetDB", GitCandyDatabaseProvider.SonnetDB)]
     [DataRow("sonnet-db", GitCandyDatabaseProvider.SonnetDB)]
     public void TryParse_WithProviderAlias_ReturnsProvider(

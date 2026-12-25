@@ -23,7 +23,7 @@ public sealed class GitCandyDatabaseOptions
     /// <summary>
     /// 数据库 provider。
     /// </summary>
-    public GitCandyDatabaseProvider Provider { get; set; } = GitCandyDatabaseProvider.Sqlite;
+    public GitCandyDatabaseProvider Provider { get; set; } = GitCandyDatabaseProvider.SonnetDB;
 
     /// <summary>
     /// 从 ConnectionStrings 读取的连接串名称。
@@ -33,7 +33,7 @@ public sealed class GitCandyDatabaseOptions
     /// <summary>
     /// 最终使用的连接串。
     /// </summary>
-    public string ConnectionString { get; set; } = "Data Source=App_Data/GitCandy.db";
+    public string ConnectionString { get; set; } = "Data Source=sonnetdb+http://127.0.0.1:5080/gitcandy";
 
     /// <summary>
     /// DbContext pool 大小。

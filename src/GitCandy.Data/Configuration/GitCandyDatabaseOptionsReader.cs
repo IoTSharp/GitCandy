@@ -76,7 +76,7 @@ public static class GitCandyDatabaseOptionsReader
             return configured;
         }
 
-        return "Data Source=App_Data/GitCandy.db";
+        return "Data Source=sonnetdb+http://127.0.0.1:5080/gitcandy";
     }
 
     private static string? FirstValue(params string?[] values)

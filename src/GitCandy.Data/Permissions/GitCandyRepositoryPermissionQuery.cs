@@ -65,17 +65,21 @@ public sealed class GitCandyRepositoryPermissionQuery(GitCandyDbContext dbContex
 
         if (isAdministrator)
         {
-            return await SelectRepositories(repositoryName, null).AnyAsync(cancellationToken);
+            long[] repositoryIds = await ResolveRepositoryIdsAsync(
+                repositoryName,
+                null,
+                cancellationToken);
+            return repositoryIds.Length > 0;
         }
 
-        return await (
-            from role in _dbContext.UserRepositoryRoles.AsNoTracking()
-            join repository in SelectRepositories(repositoryName, null)
-                on role.RepositoryId equals repository.Id
-            where role.UserId == userId
-                && role.IsOwner
-            select role)
-            .AnyAsync(cancellationToken);
+        long[] ids = await ResolveRepositoryIdsAsync(repositoryName, null, cancellationToken);
+        return ids.Length > 0
+            && await _dbContext.UserRepositoryRoles.AsNoTracking()
+                .AnyAsync(
+                    role => ids.Contains(role.RepositoryId)
+                        && role.UserId == userId
+                        && role.IsOwner,
+                    cancellationToken);
     }
 
     /// <inheritdoc />
@@ -109,13 +113,23 @@ public sealed class GitCandyRepositoryPermissionQuery(GitCandyDbContext dbContex
         bool requiresWrite,
         CancellationToken cancellationToken)
     {
-        var repositories = SelectRepositories(repositoryName, repositoryId);
+        long[] repositoryIds = await ResolveRepositoryIdsAsync(
+            repositoryName,
+            repositoryId,
+            cancellationToken);
+        if (repositoryIds.Length == 0)
+        {
+            return false;
+        }
 
-        if (requiresWrite && await repositories.AnyAsync(repository =>
-                _dbContext.RepositoryMirrors.Any(mirror =>
-                    mirror.RepositoryId == repository.Id
+        var repositories = _dbContext.Repositories.AsNoTracking()
+            .Where(repository => repositoryIds.Contains(repository.Id));
+
+        if (requiresWrite && await _dbContext.RepositoryMirrors.AsNoTracking()
+            .AnyAsync(
+                mirror => repositoryIds.Contains(mirror.RepositoryId)
                     && mirror.Direction == GitCandy.Remotes.RemoteMirrorDirection.Pull
-                    && mirror.IsEnabled),
+                    && mirror.IsEnabled,
                 cancellationToken))
         {
             return false;
@@ -149,48 +163,59 @@ public sealed class GitCandyRepositoryPermissionQuery(GitCandyDbContext dbContex
             return false;
         }
 
-        var directRoleExists = await (
-            from role in _dbContext.UserRepositoryRoles.AsNoTracking()
-            join repository in repositories
-                on role.RepositoryId equals repository.Id
-            where role.UserId == userId
-                && role.AllowRead
-                && (!requiresWrite || role.AllowWrite)
-            select role)
-            .AnyAsync(cancellationToken);
+        var directRoleExists = await _dbContext.UserRepositoryRoles.AsNoTracking()
+            .AnyAsync(
+                role => repositoryIds.Contains(role.RepositoryId)
+                    && role.UserId == userId
+                    && role.AllowRead
+                    && (!requiresWrite || role.AllowWrite),
+                cancellationToken);
 
         if (directRoleExists)
         {
             return true;
         }
 
-        return await (
-            from teamRole in _dbContext.TeamRepositoryRoles.AsNoTracking()
-            join repository in repositories
-                on teamRole.RepositoryId equals repository.Id
-            join userTeamRole in _dbContext.UserTeamRoles.AsNoTracking()
-                on teamRole.TeamId equals userTeamRole.TeamId
-            where userTeamRole.UserId == userId
-                && teamRole.AllowRead
-                && (!requiresWrite || teamRole.AllowWrite)
-            select teamRole)
-            .AnyAsync(cancellationToken);
+        long[] teamIds = await _dbContext.UserTeamRoles.AsNoTracking()
+            .Where(role => role.UserId == userId)
+            .Select(role => role.TeamId)
+            .ToArrayAsync(cancellationToken);
+        return teamIds.Length > 0
+            && await _dbContext.TeamRepositoryRoles.AsNoTracking()
+                .AnyAsync(
+                    role => repositoryIds.Contains(role.RepositoryId)
+                        && teamIds.Contains(role.TeamId)
+                        && role.AllowRead
+                        && (!requiresWrite || role.AllowWrite),
+                    cancellationToken);
     }
 
-    private IQueryable<GitCandyRepository> SelectRepositories(string? repositoryName, long? repositoryId)
+    private async Task<long[]> ResolveRepositoryIdsAsync(
+        string? repositoryName,
+        long? repositoryId,
+        CancellationToken cancellationToken)
     {
         if (repositoryId is not null)
         {
-            return _dbContext.Repositories.AsNoTracking()
-                .Where(repository => repository.Id == repositoryId.Value);
+            return await _dbContext.Repositories.AsNoTracking()
+                .Where(repository => repository.Id == repositoryId.Value)
+                .Select(repository => repository.Id)
+                .ToArrayAsync(cancellationToken);
         }
 
         var normalizedName = GitCandyNameNormalizer.NormalizeRepositoryName(repositoryName!);
-        return from repository in _dbContext.Repositories.AsNoTracking()
-            where _dbContext.LegacyRepositoryRoutes.Any(route =>
-                    route.RepositoryId == repository.Id && route.NormalizedProject == normalizedName)
-                || (!_dbContext.LegacyRepositoryRoutes.Any(route => route.NormalizedProject == normalizedName)
-                    && repository.NormalizedName == normalizedName)
-            select repository;
+        long[] legacyRepositoryIds = await _dbContext.LegacyRepositoryRoutes.AsNoTracking()
+            .Where(route => route.NormalizedProject == normalizedName)
+            .Select(route => route.RepositoryId)
+            .ToArrayAsync(cancellationToken);
+        if (legacyRepositoryIds.Length > 0)
+        {
+            return legacyRepositoryIds.Distinct().ToArray();
+        }
+
+        return await _dbContext.Repositories.AsNoTracking()
+            .Where(repository => repository.NormalizedName == normalizedName)
+            .Select(repository => repository.Id)
+            .ToArrayAsync(cancellationToken);
     }
 }

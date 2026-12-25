@@ -9,7 +9,7 @@
 | 入口 | 当前能力 |
 | --- | --- |
 | [在线实例](https://gitcandy.com/) | 匿名访问 `/about` 关于页面，登录后进入 `/home` 个人工作台。[公开仓库](https://gitcandy.com/explore)和帮助页允许匿名访问。Git SSH 使用端口 22，注册入口为 `/account/create`。 |
-| [自托管](docs/deployment.md) | 单进程提供 Web、Git Smart HTTP、内置 SSH、Git LFS 和后台任务。默认使用 SQLite，Compose 的 Git SSH 默认映射到 2222。 |
+| [自托管](docs/deployment.md) | 单进程提供 Web、Git Smart HTTP、内置 SSH、Git LFS 和后台任务。生产数据库、KV 缓存和 durable job 状态使用独立 SonnetDB Server，Compose 的 Git SSH 默认映射到 2222。 |
 | [协作](docs/product/collaboration-roadmap.md) | Issue、Pull Request、分支保护、评审、检查、版本发布、通知和团队治理。 |
 | [远程仓库](docs/migration/m15-166-169-remote-mirror-operations.md) | M15 已完成 GitHub、GitLab、Gitee 账号连接与单向拉取或推送。仓库所有者可查看任务、暂停、重试和取消。同步范围为 Git 分支、标签和可达提交。 |
 
@@ -22,6 +22,7 @@
 | M15.6 | OCI 容器镜像仓库 | 规划中 | 用 Docker 和 Podman 推送、拉取和恢复私有镜像，并在 Packages 查看真实版本。 |
 | M16 · 第一阶段 | 代码与文档检索 | 规划中 | 从搜索结果回到具体提交、文件、符号或对应版本的帮助页面。 |
 | M16 · 第二阶段 | MCP 与工具权限 | 规划中 | 只读工具遵守仓库权限并返回引用。写操作另行验收，管理员可以关闭。 |
+| M16 · Couplet 联合集成 | 规划中 | GitCandy 通过独立 SonnetDB Server 运行 Couplet 能力，Couplet 代码继续在独立仓库维护，不能把 SonnetDB.Core 嵌入 GitCandy 进程。 |
 
 下一步先确定 OCI 兼容范围、存储方案和恢复路径。当前 Packages 仅展示目录和空状态。发布 GitCandy 自身的容器镜像与在 GitCandy 内提供镜像仓库是两项独立能力。
 
@@ -44,7 +45,7 @@ GitCandy 负责 `/v2/` 接口和仓库授权，EF Core 保存元数据，SonnetD
 
 ## M16 · 代码、文档与 MCP
 
-索引在后台增量更新，先支持结构化和全文查询，再评估向量检索。所有查询按当前用户权限过滤结果，私有资源被撤权后应立即无法访问。没有配置 SonnetDB 时，Git 和帮助中心仍须独立运行。
+索引在后台增量更新，先支持结构化和全文查询，再评估向量检索。所有查询按当前用户权限过滤结果，私有资源被撤权后应立即无法访问。生产集成要求 SonnetDB Server 可用。Git 和帮助中心不应把本地 SQLite 作为隐式回退。
 
 | 编号 | 工作 | 验收条件 |
 | --- | --- | --- |

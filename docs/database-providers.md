@@ -1,17 +1,15 @@
 # GitCandy EF Core Database Providers
 
-GitCandy defaults to SQLite, including the [hosted instance](gitcandy-com.md). SonnetDB is opt-in. The application registers only the configured provider. SQL Server is used for migration validation. PostgreSQL is an optional extension without production migration validation.
+GitCandy uses SonnetDB as its only production data engine, including the [hosted instance](gitcandy-com.md). The production Web host always registers `GitCandy.Data.SonnetDB`. A normal deployment connects to an independent SonnetDB Server through the remote ADO.NET connection string. The SonnetDB source submodule supplies the EF Core provider during the current migration stage. It is not a second database and it is not an embedded database process in the GitCandy host.
 
-The design still mirrors IoTSharp's provider-neutral direction: keep the base `DbContext` provider-neutral, while the active host registration and business implementation stay on SQLite for the current vertical slices.
+The base `DbContext` remains provider-neutral. The active host registration, migrations, cache and durable job state all use SonnetDB. SonnetDB KV is the application cache boundary. Durable jobs remain in the SonnetDB relational schema so restart recovery and lease updates share one database.
 
 Current implementation status:
 
 | Provider | Status | Notes |
 | --- | --- | --- |
-| SQLite | Active implementation provider | Default local provider and current smoke-test target |
-| SQL Server | Migration validation provider | Independent provider/migrations assembly; idempotent Identity/domain SQL is covered without requiring a live server |
-| PostgreSQL | Optional implemented extension | Existing optional provider work stays visible but is not expanded during the first vertical slices |
-| SonnetDB | Opt-in provider | Independent migrations and an Identity/repository smoke test. The earlier M12.6 deployment is historical. |
+| SonnetDB Server | Active production provider | Required for the Web host, Identity, domain schema, KV cache and durable application state |
+| SQLite, SQL Server, PostgreSQL | Retired migration fixtures | Kept only where existing migration tests need historical provider behavior. They are not registered by the production host and are excluded from the production project references. |
 
 ### SonnetDB installations predating v0.3.0
 
@@ -25,29 +23,29 @@ Preferred configuration shape:
 {
   "GitCandy": {
     "Database": {
-      "Provider": "Sqlite",
+      "Provider": "SonnetDB",
       "ConnectionStringName": "GitCandy",
       "DbContextPoolSize": 128
     }
   },
   "ConnectionStrings": {
-    "GitCandy": "Data Source=App_Data/GitCandy.db"
+    "GitCandy": "Data Source=sonnetdb+http://sonnetdb:5080/gitcandy;Token=${SONNETDB_TOKEN};Timeout=100"
   }
 }
 ```
 
-For IoTSharp-style deployment profiles, `DataBase` is also accepted as a top-level provider key:
+For migration compatibility, `DataBase` is still read as a top-level provider key. The production host then overrides the provider registration to SonnetDB:
 
 ```json
 {
-  "DataBase": "PostgreSql",
+  "DataBase": "SonnetDB",
   "ConnectionStrings": {
     "GitCandy": "Host=localhost;Database=GitCandy;Username=gitcandy;Password=change-me;Include Error Detail=true"
   }
 }
 ```
 
-SonnetDB profile example:
+SonnetDB Server profile example:
 
 ```json
 {
@@ -62,13 +60,10 @@ SonnetDB profile example:
 }
 ```
 
-Supported provider aliases:
+Provider aliases retained for migration fixtures:
 
 | Provider | Accepted values |
 | --- | --- |
-| SQLite | `sqlite`, `sqlite3` |
-| SQL Server | `sqlserver`, `mssql`, `sql-server` |
-| PostgreSQL | `pgsql`, `postgres`, `postgresql`, `npgsql` |
 | SonnetDB | `sonnet`, `sonnetdb` |
 
 ## Project Layout
@@ -76,13 +71,10 @@ Supported provider aliases:
 | Project | Responsibility |
 | --- | --- |
 | `GitCandy.Data` | Provider-neutral `GitCandyDbContext`, `GitCandyUser`, configuration reader, and DI builder |
-| `GitCandy.Data.Sqlite` | SQLite `UseSqlite` registration and future SQLite migrations |
-| `GitCandy.Data.SqlServer` | SQL Server `UseSqlServer` registration and SQL Server migrations |
-| `GitCandy.Data.PostgreSql` | Optional PostgreSQL `UseNpgsql` registration and future PostgreSQL migrations |
 | `GitCandy.Data.SonnetDB` | SonnetDB `UseSonnetDB` registration and independent migrations |
 | `external/SonnetDB` | Source submodule for the patched ADO.NET/EF provider and database engine |
 
-EF Core only scaffolds migrations for the active provider. Every first-stage schema change must add SQLite and SQL Server migrations. Optional provider migrations are required only when that provider is included in the release scope.
+EF Core migrations for the active release target are generated in `GitCandy.Data.SonnetDB`. Historical SQLite and SQL Server migration projects remain available for migration evidence, but new schema work must not add another production provider.
 
 ## Migration Commands
 
@@ -92,30 +84,13 @@ Restore the repository-pinned EF Core tool before running migration commands:
 dotnet tool restore
 ```
 
-SQLite:
-
-```powershell
-dotnet ef migrations add InitialCreate --project src/GitCandy.Data.Sqlite --startup-project src/GitCandy.Data.Sqlite --context GitCandyDbContext --output-dir Migrations
-```
-
-SQL Server:
-
-```powershell
-dotnet ef migrations has-pending-model-changes --project src/GitCandy.Data.SqlServer --startup-project src/GitCandy.Data.SqlServer --context GitCandyDbContext
-dotnet ef migrations script --project src/GitCandy.Data.SqlServer --startup-project src/GitCandy.Data.SqlServer --context GitCandyDbContext --idempotent --output artifacts/migrations/sqlserver/InitialIdentitySchema.sql
-```
-
-Optional PostgreSQL:
-
-```powershell
-dotnet ef migrations add InitialCreate --project src/GitCandy.Data.PostgreSql --startup-project src/GitCandy.Data.PostgreSql --context GitCandyDbContext --output-dir Migrations
-```
-
 SonnetDB:
 
 ```powershell
 dotnet ef migrations has-pending-model-changes --project src/GitCandy.Data.SonnetDB --startup-project src/GitCandy.Data.SonnetDB --context GitCandyDbContext
 dotnet ef database update --project src/GitCandy.Data.SonnetDB --startup-project src/GitCandy.Data.SonnetDB --context GitCandyDbContext --connection "Data Source=path/to/test-database"
 ```
+
+For the production topology, replace the sample local connection with `Data Source=sonnetdb+http://127.0.0.1:5080/gitcandy;Token=$env:SONNETDB_TOKEN`. The target database must already exist on SonnetDB Server. Keep the token in an environment variable or deployment secret.
 
 The GitCandy host checks pending migrations and applies them before Web, SSH, and background services start. A failed migration prevents the process from listening. Do not use `EnsureCreated` for production. Initialize submodules before restore/build because the SonnetDB project uses the pinned source submodule rather than the published package.
